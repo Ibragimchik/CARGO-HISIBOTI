@@ -523,7 +523,7 @@
   </div>
 
   <script>
-    // --- AUTOMATIC SUPABASE AUTO-SYNC ENGINE ---
+    // --- SUPABASE REST API WITH LEGACY ANON JWT ---
     const SUPABASE_REST = "https://jyfyrbdvlhteycgzwbus.supabase.co/rest/v1";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZnlyYmR2bGh0ZXljZ3p3YnVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjkwNzYsImV4cCI6MjExMTk0NTA3Nn0.bQF157TjUV3xC_Or_tLPouEyncx0b7ibyNhNXsznzOI";
 
@@ -685,9 +685,9 @@
     let currentTab = 'tab1';
     let pollTimer = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v5';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v5';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v5';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v6';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v6';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v6';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -818,15 +818,15 @@
       if (indicator) {
         indicator.className = connected
           ? "font-semibold text-emerald-600 flex items-center gap-1.5"
-          : "font-semibold text-blue-600 flex items-center gap-1.5";
+          : "font-semibold text-amber-600 flex items-center gap-1.5";
       }
       if (dot) {
         dot.className = connected
           ? "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
-          : "w-2 h-2 rounded-full bg-blue-500 animate-pulse";
+          : "w-2 h-2 rounded-full bg-amber-500";
       }
       if (modeLabel) {
-        modeLabel.textContent = labelText || (connected ? "Onlayn (Avto-sinxron)" : "Avto-rejim");
+        modeLabel.textContent = labelText || (connected ? "Onlayn (Sinxron)" : "Avtonom");
       }
     }
 
@@ -881,7 +881,6 @@
           createdAt: Number(w.created_at) || 0
         }));
 
-        // Merge any local-only users so they automatically sync to cloud
         for (const localU of state.users) {
           const existsInCloud = cloudUsers.some(
             cu => cu.id === localU.id || normalizePhone(cu.phone) === normalizePhone(localU.phone)
@@ -956,7 +955,7 @@
 
       persistLocalState();
       renderAll();
-      updateSyncStatus(true, 'Onlayn (Avto-sinxron)');
+      updateSyncStatus(true, 'Onlayn (Sinxron)');
       return true;
     }
 
@@ -964,12 +963,12 @@
       try {
         await pullAllFromSupabase();
       } catch {
-        updateSyncStatus(false, 'Avto-sinxron faol');
+        updateSyncStatus(false, 'Aloqa xatosi');
       }
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(async () => {
         try { await pullAllFromSupabase(); } catch {}
-      }, 3000);
+      }, 4000);
     }
 
     function generateId(prefix = 'rec') {
@@ -988,26 +987,26 @@
         state.adminFlights.unshift(payload);
         persistLocalState();
         renderAll();
-        sbFetch('admin_shipments', {
+        await sbFetch('admin_shipments', {
           method: 'POST',
           body: JSON.stringify({
             id, flight_no: payload.flightNo, kg: payload.kg, price: payload.price,
             pack_expense: payload.packExpense, total: payload.total, created_at: createdAt
           })
-        }).catch(() => {});
+        }).catch(() => showToast("Serverga yozilmadi!"));
       } else if (colName === 'adminExpenses') {
         state.adminExpenses.unshift(payload);
         persistLocalState();
         renderAll();
-        sbFetch('admin_expenses', {
+        await sbFetch('admin_expenses', {
           method: 'POST',
           body: JSON.stringify({ id, name: payload.name, amount: payload.amount, created_at: createdAt })
-        }).catch(() => {});
+        }).catch(() => showToast("Serverga yozilmadi!"));
       } else if (colName === 'workerRecords') {
         state.workerRecords.unshift(payload);
         persistLocalState();
         renderAll();
-        sbFetch('worker_records', {
+        await sbFetch('worker_records', {
           method: 'POST',
           body: JSON.stringify({
             id, worker_id: payload.workerId, flight_no: payload.flightNo,
@@ -1015,29 +1014,29 @@
             bez_kod_kg: payload.bezKodKg, total_sum: payload.totalSum,
             trash_kg: payload.trashKg, created_at: createdAt
           })
-        }).catch(() => {});
+        }).catch(() => showToast("Serverga yozilmadi!"));
       } else if (colName === 'workerExpenses') {
         state.workerExpenses.unshift(payload);
         persistLocalState();
         renderAll();
-        sbFetch('worker_expenses', {
+        await sbFetch('worker_expenses', {
           method: 'POST',
           body: JSON.stringify({
             id, worker_id: payload.workerId, note: payload.note,
             amount: payload.amount, created_at: createdAt
           })
-        }).catch(() => {});
+        }).catch(() => showToast("Serverga yozilmadi!"));
       } else if (colName === 'workerHandovers') {
         state.workerHandovers.unshift(payload);
         persistLocalState();
         renderAll();
-        sbFetch('worker_handovers', {
+        await sbFetch('worker_handovers', {
           method: 'POST',
           body: JSON.stringify({
             id, worker_id: payload.workerId, note: payload.note,
             amount: payload.amount, created_at: createdAt
           })
-        }).catch(() => {});
+        }).catch(() => showToast("Serverga yozilmadi!"));
       }
     }
 
@@ -1046,26 +1045,26 @@
         state.adminFlights = state.adminFlights.filter(i => i.id !== id);
         persistLocalState();
         renderAll();
-        sbFetch(`admin_shipments?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+        await sbFetch(`admin_shipments?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
       } else if (colName === 'adminExpenses') {
         state.adminExpenses = state.adminExpenses.filter(i => i.id !== id);
         persistLocalState();
         renderAll();
-        sbFetch(`admin_expenses?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+        await sbFetch(`admin_expenses?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
       }
     }
 
     async function saveSettings(updatedUserObj = null) {
       persistLocalState();
       renderAll();
-      sbFetch('app_settings', {
+      await sbFetch('app_settings', {
         method: 'POST',
         headers: { "Prefer": "resolution=merge-duplicates" },
         body: JSON.stringify({ id: 'main', rates: state.rates, updated_at: Date.now() })
       }).catch(() => {});
 
       if (updatedUserObj) {
-        pushWorkerToCloud(updatedUserObj).catch(() => {});
+        await pushWorkerToCloud(updatedUserObj).catch(() => showToast("Ishchi serverga yozilmadi!"));
       }
     }
 
@@ -1465,7 +1464,7 @@
       document.getElementById('new-worker-name').value = '';
       document.getElementById('new-worker-phone').value = '';
       document.getElementById('new-worker-code').value = '';
-      showToast("Ishchi qo‘shildi va avtomatik sinxronlanmoqda!");
+      showToast("Ishchi qo‘shildi va bazaga saqlandi!");
     };
 
     function renderManageWorkersList() {
