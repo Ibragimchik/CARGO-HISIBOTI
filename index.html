@@ -55,23 +55,16 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Language Switcher: UZ / RU / ZH -->
+        <!-- Language Switcher: UZ / RU -->
         <div class="bg-slate-100 p-0.5 rounded-xl flex items-center border border-slate-200">
-          <button onclick="setLang('uz')" id="lang-uz" class="px-2 py-1 text-[11px] font-bold rounded-lg transition-all bg-white text-slate-900 shadow-xs">UZ</button>
-          <button onclick="setLang('ru')" id="lang-ru" class="px-2 py-1 text-[11px] font-bold rounded-lg transition-all text-slate-500 hover:text-slate-900">RU</button>
-          <button onclick="setLang('zh')" id="lang-zh" class="px-2 py-1 text-[11px] font-bold rounded-lg transition-all text-slate-500 hover:text-slate-900">ZH</button>
+          <button onclick="setLang('uz')" id="lang-uz" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all bg-white text-slate-900 shadow-xs">UZ</button>
+          <button onclick="setLang('ru')" id="lang-ru" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all text-slate-500 hover:text-slate-900">RU</button>
         </div>
 
         <!-- Currency Rates Button (Admin only) -->
         <button onclick="openRatesModal()" id="rates-header-btn" class="hidden items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold transition-all">
           <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600"></i>
           <span data-i18n="ratesBtn">Kurslar</span>
-        </button>
-
-        <!-- Supabase Connection Button (Admin only) -->
-        <button onclick="openSupabaseModal()" id="supabase-header-btn" class="hidden items-center gap-1 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 px-2 py-1.5 rounded-xl border border-emerald-200 text-[11px] font-bold transition-all" title="Supabase sozlamalari">
-          <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span>DB</span>
         </button>
 
         <!-- Logout Button -->
@@ -82,7 +75,7 @@
     </header>
 
     <!-- ========================================================= -->
-    <!-- SCREEN 1: REGISTRATION + LOGIN + PIN LOCK SCREEN          -->
+    <!-- SCREEN 1: LOGIN & PIN LOCK SCREEN                         -->
     <!-- ========================================================= -->
     <main id="login-screen" class="flex-1 p-5 flex flex-col justify-center">
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-5">
@@ -93,7 +86,7 @@
             <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2 border border-blue-100">
               <i data-lucide="lock" class="w-7 h-7"></i>
             </div>
-            <h2 class="text-xl font-bold text-slate-900">PIN-kodni kiriting</h2>
+            <h2 class="text-xl font-bold text-slate-900" data-i18n="pinTitle">PIN-kodni kiriting</h2>
             <p id="pin-lock-user-label" class="text-xs text-slate-500">4 yoki 6 xonali raqamli kodingizni tering</p>
           </div>
 
@@ -108,48 +101,29 @@
               placeholder="••••"
               class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none text-center text-2xl tracking-[0.4em] font-extrabold transition-all"
             />
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all">
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all" data-i18n="enterBtn">
               Kirish
             </button>
           </form>
 
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-            <button type="button" onclick="resetPinToPhoneAuth()" class="text-slate-500 hover:text-slate-800 font-medium">
-              Boshqa akkaunt / kod bilan kirish
+          <div class="flex items-center justify-center pt-2 border-t border-slate-100 text-xs">
+            <button type="button" onclick="resetPinToPhoneAuth()" class="text-slate-500 hover:text-slate-800 font-medium" data-i18n="switchAccountBtn">
+              Telefon raqam va kod bilan kirish
             </button>
           </div>
         </div>
 
-        <!-- B) PHONE + CODE LOGIN & REGISTRATION -->
+        <!-- B) PHONE + ACCESS CODE LOGIN -->
         <div id="phone-auth-box" class="space-y-4">
           <div class="text-center space-y-1.5">
             <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2 border border-blue-100">
               <i data-lucide="smartphone" class="w-7 h-7"></i>
             </div>
-            <h2 id="auth-heading" class="text-xl font-bold text-slate-900">Kirish / Ro‘yxatdan o‘tish</h2>
-            <p id="auth-subheading" class="text-xs text-slate-500">Telefon raqam va kirish kodingizni kiriting</p>
+            <h2 class="text-xl font-bold text-slate-900" data-i18n="loginTitle">Tizimga kirish</h2>
+            <p class="text-xs text-slate-500" data-i18n="loginSubtitle">Telefon raqam va kirish kodingizni kiriting</p>
           </div>
 
-          <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl border border-slate-200">
-            <button type="button" id="mode-login-btn" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs transition-all">
-              Kirish
-            </button>
-            <button type="button" id="mode-register-btn" onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-900 transition-all">
-              Ro‘yxatdan o‘tish
-            </button>
-          </div>
-
-          <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
-            <div id="register-name-wrap" class="hidden">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ismingiz / Filial</label>
-              <input
-                type="text"
-                id="auth-name-input"
-                placeholder="Masalan: Ibrohim (Admin)"
-                class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium transition-all"
-              />
-            </div>
-
+          <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="phoneLabel">Telefon raqam</label>
               <input
@@ -162,30 +136,28 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Kirish kodi (parol)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="codeLabel">Kirish kodi</label>
               <input
                 type="password"
                 id="login-code-input"
                 required
-                placeholder="Kodingizni kiriting"
+                placeholder="••••"
                 class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none text-base font-medium transition-all"
               />
             </div>
 
-            <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
-              <span id="auth-submit-text">Ilovaga kirish</span>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
+              <span data-i18n="loginBtn">Ilovaga kirish</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </form>
 
-          <div class="pt-3 border-t border-slate-100 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="registeredUsersTitle">Ro‘yxatdagi raqamlar</span>
-              <span id="sync-indicator" class="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <span id="sync-mode-label">Local</span>
-              </span>
-            </div>
-            <div id="registered-users-list" class="space-y-2"></div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 font-medium" data-i18n="serverStatusText">Server holati:</span>
+            <span id="sync-indicator" class="font-semibold text-amber-600 flex items-center gap-1.5">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="sync-mode-label">Ulanmoqda...</span>
+            </span>
           </div>
         </div>
 
@@ -477,7 +449,7 @@
       </div>
     </div>
 
-    <!-- MODAL 1: CURRENCY EXCHANGE RATES (ADMIN) -->
+    <!-- MODAL 1: CURRENCY EXCHANGE RATES (ADMIN ONLY) -->
     <div id="rates-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
       <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4">
         <div class="flex items-center justify-between">
@@ -535,7 +507,7 @@
         <form onsubmit="handleAddWorker(event)" class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
           <p class="text-xs font-bold text-slate-700">Yangi ishchi qo‘shish</p>
           <div class="grid grid-cols-2 gap-2">
-            <input type="text" id="new-worker-name" required placeholder="Ism (masalan: 3-ishchi)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="text" id="new-worker-name" required placeholder="Ism (masalan: ABDULLOH)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
             <input type="tel" id="new-worker-phone" required placeholder="+996..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           </div>
           <input type="text" id="new-worker-code" required placeholder="Ishchi kirish kodi (parol)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
@@ -549,157 +521,29 @@
         <button onclick="closeManageWorkersModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold" data-i18n="doneBtn">Tayyor</button>
       </div>
     </div>
-
-    <!-- MODAL 4: SUPABASE CONNECTION & SETUP (ADMIN) -->
-    <div id="supabase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Supabase baza sozlamalari</h3>
-            <p id="supabase-modal-status" class="text-[11px] font-medium text-slate-500">Rejim: Lokal zaxira</p>
-          </div>
-          <button onclick="closeSupabaseModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <form onsubmit="saveSupabaseConfig(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-            <input type="url" id="sb-url-input" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-xs font-medium" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon (Public) Key</label>
-            <input type="password" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-xs font-medium" />
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="testSupabaseConnection()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Ulanishni tekshirish</button>
-            <button type="submit" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Saqlash va ulash</button>
-          </div>
-        </form>
-
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-[11px] text-slate-500">Baza ulanmasa, ma’lumotlar brauzerda saqlanadi.</span>
-          <button type="button" onclick="clearSupabaseConfig()" class="text-[11px] font-semibold text-rose-600 hover:underline">Tozalash</button>
-        </div>
-
-        <div class="bg-slate-900 text-slate-100 rounded-2xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-emerald-400">SQL Schema (Supabase SQL Editor)</span>
-            <button type="button" onclick="copySupabaseSql()" class="text-[11px] bg-white/10 hover:bg-white/20 px-2 py-1 rounded-lg font-semibold">SQL nusxalash</button>
-          </div>
-          <pre id="supabase-sql-code" class="text-[10px] leading-relaxed overflow-x-auto text-slate-300 no-scrollbar">create table if not exists public.app_settings (
-  id text primary key,
-  rates jsonb not null default '{"cny": 7.2, "kgs": 87.5}'::jsonb,
-  updated_at bigint not null default 0
-);
-
-create table if not exists public.workers (
-  id text primary key,
-  role text not null,
-  name text not null,
-  phone text not null,
-  access_code text not null default '1234',
-  created_at bigint not null default 0
-);
-
-create table if not exists public.admin_shipments (
-  id text primary key,
-  flight_no text not null,
-  kg numeric not null default 0,
-  price numeric not null default 0,
-  pack_expense numeric not null default 0,
-  total numeric not null default 0,
-  created_at bigint not null default 0
-);
-
-create table if not exists public.admin_expenses (
-  id text primary key,
-  name text not null,
-  amount numeric not null default 0,
-  created_at bigint not null default 0
-);
-
-create table if not exists public.worker_records (
-  id text primary key,
-  worker_id text not null,
-  flight_no text not null,
-  accepted_kg numeric not null default 0,
-  distributed_kg numeric not null default 0,
-  bez_kod_kg numeric not null default 0,
-  total_sum numeric not null default 0,
-  trash_kg numeric not null default 0,
-  created_at bigint not null default 0
-);
-
-create table if not exists public.worker_expenses (
-  id text primary key,
-  worker_id text not null,
-  note text not null,
-  amount numeric not null default 0,
-  created_at bigint not null default 0
-);
-
-create table if not exists public.worker_handovers (
-  id text primary key,
-  worker_id text not null,
-  note text not null default '',
-  amount numeric not null default 0,
-  created_at bigint not null default 0
-);
-
-alter table public.app_settings enable row level security;
-alter table public.workers enable row level security;
-alter table public.admin_shipments enable row level security;
-alter table public.admin_expenses enable row level security;
-alter table public.worker_records enable row level security;
-alter table public.worker_expenses enable row level security;
-alter table public.worker_handovers enable row level security;
-
-drop policy if exists "allow_all_app_settings" on public.app_settings;
-create policy "allow_all_app_settings" on public.app_settings for all using (true) with check (true);
-
-drop policy if exists "allow_all_workers" on public.workers;
-create policy "allow_all_workers" on public.workers for all using (true) with check (true);
-
-drop policy if exists "allow_all_admin_shipments" on public.admin_shipments;
-create policy "allow_all_admin_shipments" on public.admin_shipments for all using (true) with check (true);
-
-drop policy if exists "allow_all_admin_expenses" on public.admin_expenses;
-create policy "allow_all_admin_expenses" on public.admin_expenses for all using (true) with check (true);
-
-drop policy if exists "allow_all_worker_records" on public.worker_records;
-create policy "allow_all_worker_records" on public.worker_records for all using (true) with check (true);
-
-drop policy if exists "allow_all_worker_expenses" on public.worker_expenses;
-create policy "allow_all_worker_expenses" on public.worker_expenses for all using (true) with check (true);
-
-drop policy if exists "allow_all_worker_handovers" on public.worker_handovers;
-create policy "allow_all_worker_handovers" on public.worker_handovers for all using (true) with check (true);
-
-alter publication supabase_realtime add table
-  public.app_settings,
-  public.workers,
-  public.admin_shipments,
-  public.admin_expenses,
-  public.worker_records,
-  public.worker_expenses,
-  public.worker_handovers;</pre>
-        </div>
-      </div>
-    </div>
   </div>
 
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm";
 
-    // --- 1. TRANSLATIONS ---
+    // --- HARDCODED SUPABASE CONNECTION (AUTOMATIC ACROSS ALL DEVICES) ---
+    const SUPABASE_URL = "https://jyfyrbdvlhteycgzwbus.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_rz1LKOWni_G_msTHsBQpoA_mxMtK6BM";
+
+    // --- 1. TRANSLATIONS (UZ / RU ONLY) ---
     const i18n = {
       uz: {
         appTitle: "Kargo Hisobot",
         ratesBtn: "Kurslar",
+        pinTitle: "PIN-kodni kiriting",
+        enterBtn: "Kirish",
+        switchAccountBtn: "Telefon raqam va kod bilan kirish",
+        loginTitle: "Tizimga kirish",
+        loginSubtitle: "Telefon raqam va kirish kodingizni kiriting",
         phoneLabel: "Telefon raqam",
-        registeredUsersTitle: "Ro‘yxatdagi raqamlar",
+        codeLabel: "Kirish kodi",
+        loginBtn: "Ilovaga kirish",
+        serverStatusText: "Server holati:",
         adminDashTitle: "Dashboard (Xitoy ombori)",
         totalSentKg: "Jami yuborilgan (kg)",
         totalSentSum: "Jami summa (¥)",
@@ -745,7 +589,6 @@ alter publication supabase_realtime add table
         tabReceive: "Qabul / Tarqatish",
         ratesModalTitle: "Valyuta kurslari (1 $ ga nisbatan)",
         ratesModalDesc: "1 AQSH dollari ($) necha Yuan (¥) va necha Qirg‘iz so‘mi (KGS) ekanligini kiriting:",
-        workerMetricsTitle: "Ishchi ko‘rsatkichlari",
         receiveDistHistoryTitle: "Qabul va tarqatish istoriyasi",
         manageWorkersDesc: "Ishchilar o‘z telefonidan shu raqam va kodni terib kirishadi:",
         doneBtn: "Tayyor"
@@ -753,8 +596,15 @@ alter publication supabase_realtime add table
       ru: {
         appTitle: "Карго Отчет",
         ratesBtn: "Курсы",
+        pinTitle: "Введите PIN-код",
+        enterBtn: "Войти",
+        switchAccountBtn: "Войти по номеру и коду",
+        loginTitle: "Вход в систему",
+        loginSubtitle: "Введите номер телефона и код доступа",
         phoneLabel: "Номер телефона",
-        registeredUsersTitle: "Зарегистрированные номера",
+        codeLabel: "Код доступа",
+        loginBtn: "Войти в приложение",
+        serverStatusText: "Статус сервера:",
         adminDashTitle: "Дашборд (Склад Китай)",
         totalSentKg: "Всего отправлено (кг)",
         totalSentSum: "Общая сумма (¥)",
@@ -800,65 +650,9 @@ alter publication supabase_realtime add table
         tabReceive: "Прием / Раздача",
         ratesModalTitle: "Курсы валют (к 1 $)",
         ratesModalDesc: "Укажите курс 1 Доллара ($) в Юанях (¥) и Киргизских сомах (KGS):",
-        workerMetricsTitle: "Показатели сотрудника",
         receiveDistHistoryTitle: "История приема и раздачи",
         manageWorkersDesc: "Сотрудники входят со своих телефонов по этим номерам и кодам:",
         doneBtn: "Готово"
-      },
-      zh: {
-        appTitle: "货物报表",
-        ratesBtn: "汇率",
-        phoneLabel: "手机号码",
-        registeredUsersTitle: "已注册账号",
-        adminDashTitle: "仪表板 (中国仓库)",
-        totalSentKg: "总发货量 (kg)",
-        totalSentSum: "总金额 (¥)",
-        packingExpense: "打包费用",
-        otherExpense: "额外支出",
-        kyrgyzWorkersTitle: "吉尔吉斯斯坦员工",
-        manageWorkersBtn: "员工 / 号码",
-        namePlaceholder: "名称",
-        amountPlaceholder: "金额 (¥)",
-        confirmBtn: "确认",
-        newFlightTitle: "发送新航班/车次",
-        flightNumberLabel: "班次号",
-        weightKgLabel: "重量 (kg)",
-        pricePerKgLabel: "每公斤单价 (¥)",
-        packingExpenseLabel: "打包费 (¥)",
-        autoTotalLabel: "总计 (自动计算)",
-        sendBtn: "发送",
-        historyTitle: "历史记录",
-        noDataYet: "暂无数据",
-        kyrgyzBranch: "吉尔吉斯斯坦分公司",
-        workerDebtLabel: "欠款 (待上交)",
-        totalIncomeShort: "总收入",
-        totalExpenseShort: "支出",
-        handedToBossShort: "已交老板",
-        expenseNotePlaceholder: "货车 / 备注",
-        sumSomPlaceholder: "金额 (索姆)",
-        handedToBossTitle: "上交老板的金额",
-        handoverNotePlaceholder: "备注 (选填)",
-        acceptedKgLabel: "已收货 (kg)",
-        distributedKgLabel: "已分发 (kg)",
-        bezKodKgLabel: "无码货 (kg)",
-        trashAutoLabel: "损耗/垃圾 (自动)",
-        expenseAndHandoverHistory: "支出与上交金额记录",
-        incomingFlightsTitle: "中国发出的班次",
-        noIncomingFlights: "暂无新班次",
-        receiveAndDistributeTitle: "班次收货与分发",
-        acceptedKgInput: "收货重量 (kg)",
-        distributedKgInput: "分发重量 (kg)",
-        totalSumSomLabel: "总金额 (索姆)",
-        saveBtn: "保存",
-        tabDashboard: "仪表板",
-        tabSend: "发货",
-        tabReceive: "收货与分发",
-        ratesModalTitle: "汇率设置 (兑换 1 $)",
-        ratesModalDesc: "请输入 1 美元 ($) 兑换人民币 (¥) 和吉尔吉斯索姆 (KGS) 的汇率：",
-        workerMetricsTitle: "员工数据统计",
-        receiveDistHistoryTitle: "收货与分发记录",
-        manageWorkersDesc: "员工在手机上输入以下号码和密码即可登录：",
-        doneBtn: "完成"
       }
     };
 
@@ -866,19 +660,13 @@ alter publication supabase_realtime add table
     let currentLang = 'uz';
     let currentUser = null;
     let currentTab = 'tab1';
-    let authMode = 'login';
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v2';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v2';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v1';
-    const SB_CONFIG_KEY = 'kargo_hisobot_supabase_config_v1';
-
-    const defaultUsers = [
-      { id: 'admin', role: 'admin', name: 'Admin (Xitoy)', phone: '+8613800000001', accessCode: '1234' }
-    ];
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v3';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v3';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v2';
 
     let state = {
-      users: [...defaultUsers],
+      users: [],
       rates: { cny: 7.2, kgs: 87.5 },
       adminFlights: [],
       adminExpenses: [],
@@ -889,16 +677,10 @@ alter publication supabase_realtime add table
 
     function syncHeaderButtonsVisibility() {
       const ratesBtn = document.getElementById('rates-header-btn');
-      const sbBtn = document.getElementById('supabase-header-btn');
       const isAdmin = currentUser?.role === 'admin';
-
       if (ratesBtn) {
         ratesBtn.classList.toggle('hidden', !isAdmin);
         ratesBtn.classList.toggle('flex', isAdmin);
-      }
-      if (sbBtn) {
-        sbBtn.classList.toggle('hidden', !isAdmin);
-        sbBtn.classList.toggle('flex', isAdmin);
       }
     }
 
@@ -937,7 +719,7 @@ alter publication supabase_realtime add table
           state = {
             ...state,
             ...parsed,
-            users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : [...defaultUsers],
+            users: Array.isArray(parsed.users) ? parsed.users : [],
             rates: parsed.rates || { cny: 7.2, kgs: 87.5 }
           };
         }
@@ -967,7 +749,7 @@ alter publication supabase_realtime add table
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('pin-lock-box').classList.remove('hidden');
         document.getElementById('phone-auth-box').classList.add('hidden');
-        document.getElementById('pin-lock-user-label').textContent = `${found.name} (${found.phone}) — 4 yoki 6 xonali PIN`;
+        document.getElementById('pin-lock-user-label').textContent = `${found.name} (${found.phone})`;
         document.getElementById('pin-unlock-input').value = '';
         return true;
       }
@@ -991,8 +773,6 @@ alter publication supabase_realtime add table
     window.resetPinToPhoneAuth = function() {
       document.getElementById('pin-lock-box').classList.add('hidden');
       document.getElementById('phone-auth-box').classList.remove('hidden');
-      setAuthMode('login');
-      renderRegisteredUsersOnLogin();
     };
 
     window.openSetPinModal = function() {
@@ -1020,49 +800,32 @@ alter publication supabase_realtime add table
     };
 
     // --- 3. SUPABASE CLIENT & REALTIME ---
-    let supabase = null;
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      realtime: { params: { eventsPerSecond: 10 } }
+    });
     let realtimeChannel = null;
-    let isSupabaseConnected = false;
 
-    function getSavedSupabaseConfig() {
-      try {
-        const raw = localStorage.getItem(SB_CONFIG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            url: (parsed.url || '').trim(),
-            anonKey: (parsed.anonKey || '').trim()
-          };
-        }
-      } catch (err) {
-        console.warn('Supabase config read error:', err);
-      }
-      return { url: '', anonKey: '' };
-    }
-
-    function updateSupabaseBadge(connected, labelText) {
-      isSupabaseConnected = connected;
-      const dot = document.getElementById('supabase-status-dot');
+    function updateSyncStatus(connected, labelText) {
+      const indicator = document.getElementById('sync-indicator');
+      const dot = document.getElementById('sync-dot');
       const modeLabel = document.getElementById('sync-mode-label');
-      const modalStatus = document.getElementById('supabase-modal-status');
 
+      if (indicator) {
+        indicator.className = connected
+          ? "font-semibold text-emerald-600 flex items-center gap-1.5"
+          : "font-semibold text-amber-600 flex items-center gap-1.5";
+      }
       if (dot) {
         dot.className = connected
-          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
-          : 'w-2 h-2 rounded-full bg-amber-500';
+          ? "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
+          : "w-2 h-2 rounded-full bg-amber-500";
       }
       if (modeLabel) {
-        modeLabel.textContent = labelText || (connected ? 'Supabase Realtime' : 'Local');
-      }
-      if (modalStatus) {
-        modalStatus.textContent = connected
-          ? 'Ulangan: Supabase Realtime faol'
-          : 'Rejim: Lokal zaxira (Supabase ulanmagan)';
+        modeLabel.textContent = labelText || (connected ? "Onlayn (Sinxron)" : "Oflayn");
       }
     }
 
     async function pullAllFromSupabase() {
-      if (!supabase) return false;
       const [
         settingsRes,
         workersRes,
@@ -1094,7 +857,7 @@ alter publication supabase_realtime add table
         };
       }
 
-      if (Array.isArray(workersRes.data) && workersRes.data.length > 0) {
+      if (Array.isArray(workersRes.data)) {
         state.users = workersRes.data.map(w => ({
           id: w.id,
           role: w.role,
@@ -1169,7 +932,6 @@ alter publication supabase_realtime add table
     }
 
     function subscribeSupabaseRealtime() {
-      if (!supabase) return;
       if (realtimeChannel) {
         supabase.removeChannel(realtimeChannel);
         realtimeChannel = null;
@@ -1178,7 +940,7 @@ alter publication supabase_realtime add table
         'app_settings', 'workers', 'admin_shipments', 'admin_expenses',
         'worker_records', 'worker_expenses', 'worker_handovers'
       ];
-      realtimeChannel = supabase.channel('kargo-hisobot-realtime');
+      realtimeChannel = supabase.channel('kargo-hisobot-live');
       watchedTables.forEach(table => {
         realtimeChannel.on(
           'postgres_changes',
@@ -1189,29 +951,18 @@ alter publication supabase_realtime add table
         );
       });
       realtimeChannel.subscribe((status) => {
-        if (status === 'SUBSCRIBED') updateSupabaseBadge(true, 'Supabase Realtime');
+        if (status === 'SUBSCRIBED') updateSyncStatus(true, 'Onlayn (Sinxron)');
       });
     }
 
-    async function initSupabase(showFeedback = false) {
-      const { url, anonKey } = getSavedSupabaseConfig();
-      if (!url || !anonKey) {
-        supabase = null;
-        updateSupabaseBadge(false, 'Local');
-        return false;
-      }
+    async function initSupabase() {
       try {
-        supabase = createClient(url, anonKey, { realtime: { params: { eventsPerSecond: 10 } } });
         await pullAllFromSupabase();
         subscribeSupabaseRealtime();
-        updateSupabaseBadge(true, 'Supabase Realtime');
-        if (showFeedback) showToast('Supabase ulandi!');
-        return true;
+        updateSyncStatus(true, 'Onlayn (Sinxron)');
       } catch (err) {
-        supabase = null;
-        updateSupabaseBadge(false, 'Local (DB xato)');
-        if (showFeedback) showToast(`Supabase xatosi: ${err.message || 'Ulana olmadim'}`);
-        return false;
+        console.warn('Supabase sync error:', err);
+        updateSyncStatus(false, 'Aloqa xatosi');
       }
     }
 
@@ -1231,53 +982,48 @@ alter publication supabase_realtime add table
         state.adminFlights.unshift(payload);
         persistLocalState();
         renderAll();
-        if (supabase) {
-          await supabase.from('admin_shipments').insert({
-            id, flight_no: payload.flightNo, kg: payload.kg, price: payload.price,
-            pack_expense: payload.packExpense, total: payload.total, created_at: createdAt
-          });
-        }
+        const { error } = await supabase.from('admin_shipments').insert({
+          id, flight_no: payload.flightNo, kg: payload.kg, price: payload.price,
+          pack_expense: payload.packExpense, total: payload.total, created_at: createdAt
+        });
+        if (error) showToast("Serverga yozishda xato!");
       } else if (colName === 'adminExpenses') {
         state.adminExpenses.unshift(payload);
         persistLocalState();
         renderAll();
-        if (supabase) {
-          await supabase.from('admin_expenses').insert({
-            id, name: payload.name, amount: payload.amount, created_at: createdAt
-          });
-        }
+        const { error } = await supabase.from('admin_expenses').insert({
+          id, name: payload.name, amount: payload.amount, created_at: createdAt
+        });
+        if (error) showToast("Serverga yozishda xato!");
       } else if (colName === 'workerRecords') {
         state.workerRecords.unshift(payload);
         persistLocalState();
         renderAll();
-        if (supabase) {
-          await supabase.from('worker_records').insert({
-            id, worker_id: payload.workerId, flight_no: payload.flightNo,
-            accepted_kg: payload.acceptedKg, distributed_kg: payload.distributedKg,
-            bez_kod_kg: payload.bezKodKg, total_sum: payload.totalSum,
-            trash_kg: payload.trashKg, created_at: createdAt
-          });
-        }
+        const { error } = await supabase.from('worker_records').insert({
+          id, worker_id: payload.workerId, flight_no: payload.flightNo,
+          accepted_kg: payload.acceptedKg, distributed_kg: payload.distributedKg,
+          bez_kod_kg: payload.bezKodKg, total_sum: payload.totalSum,
+          trash_kg: payload.trashKg, created_at: createdAt
+        });
+        if (error) showToast("Serverga yozishda xato!");
       } else if (colName === 'workerExpenses') {
         state.workerExpenses.unshift(payload);
         persistLocalState();
         renderAll();
-        if (supabase) {
-          await supabase.from('worker_expenses').insert({
-            id, worker_id: payload.workerId, note: payload.note,
-            amount: payload.amount, created_at: createdAt
-          });
-        }
+        const { error } = await supabase.from('worker_expenses').insert({
+          id, worker_id: payload.workerId, note: payload.note,
+          amount: payload.amount, created_at: createdAt
+        });
+        if (error) showToast("Serverga yozishda xato!");
       } else if (colName === 'workerHandovers') {
         state.workerHandovers.unshift(payload);
         persistLocalState();
         renderAll();
-        if (supabase) {
-          await supabase.from('worker_handovers').insert({
-            id, worker_id: payload.workerId, note: payload.note,
-            amount: payload.amount, created_at: createdAt
-          });
-        }
+        const { error } = await supabase.from('worker_handovers').insert({
+          id, worker_id: payload.workerId, note: payload.note,
+          amount: payload.amount, created_at: createdAt
+        });
+        if (error) showToast("Serverga yozishda xato!");
       }
     }
 
@@ -1286,87 +1032,33 @@ alter publication supabase_realtime add table
         state.adminFlights = state.adminFlights.filter(i => i.id !== id);
         persistLocalState();
         renderAll();
-        if (supabase) await supabase.from('admin_shipments').delete().eq('id', id);
+        await supabase.from('admin_shipments').delete().eq('id', id);
       } else if (colName === 'adminExpenses') {
         state.adminExpenses = state.adminExpenses.filter(i => i.id !== id);
         persistLocalState();
         renderAll();
-        if (supabase) await supabase.from('admin_expenses').delete().eq('id', id);
+        await supabase.from('admin_expenses').delete().eq('id', id);
       }
     }
 
     async function saveSettings(updatedUserObj = null) {
       persistLocalState();
       renderAll();
-      if (supabase) {
-        await supabase.from('app_settings').upsert({
-          id: 'main', rates: state.rates, updated_at: Date.now()
+      await supabase.from('app_settings').upsert({
+        id: 'main', rates: state.rates, updated_at: Date.now()
+      });
+      if (updatedUserObj) {
+        const { error } = await supabase.from('workers').upsert({
+          id: updatedUserObj.id,
+          role: updatedUserObj.role,
+          name: updatedUserObj.name,
+          phone: updatedUserObj.phone,
+          access_code: updatedUserObj.accessCode || '1234',
+          created_at: Date.now()
         });
-        if (updatedUserObj) {
-          await supabase.from('workers').upsert({
-            id: updatedUserObj.id,
-            role: updatedUserObj.role,
-            name: updatedUserObj.name,
-            phone: updatedUserObj.phone,
-            access_code: updatedUserObj.accessCode || '1234',
-            created_at: Date.now()
-          });
-        }
+        if (error) showToast("Ishchi ma’lumoti serverga yozilmadi!");
       }
     }
-
-    // --- SUPABASE MODAL HANDLERS ---
-    window.openSupabaseModal = function() {
-      const cfg = getSavedSupabaseConfig();
-      document.getElementById('sb-url-input').value = cfg.url;
-      document.getElementById('sb-key-input').value = cfg.anonKey;
-      updateSupabaseBadge(isSupabaseConnected);
-      document.getElementById('supabase-modal').classList.remove('hidden');
-      lucide.createIcons();
-    };
-
-    window.closeSupabaseModal = function() {
-      document.getElementById('supabase-modal').classList.add('hidden');
-    };
-
-    window.saveSupabaseConfig = async function(e) {
-      e.preventDefault();
-      const url = document.getElementById('sb-url-input').value.trim();
-      const anonKey = document.getElementById('sb-key-input').value.trim();
-      if (!url || !anonKey) return showToast('URL va anon key kiriting');
-      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
-      if (await initSupabase(true)) closeSupabaseModal();
-    };
-
-    window.testSupabaseConnection = async function() {
-      const url = document.getElementById('sb-url-input').value.trim();
-      const anonKey = document.getElementById('sb-key-input').value.trim();
-      if (!url || !anonKey) return showToast('Avval URL va anon key kiriting');
-      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
-      await initSupabase(true);
-    };
-
-    window.clearSupabaseConfig = function() {
-      localStorage.removeItem(SB_CONFIG_KEY);
-      if (realtimeChannel && supabase) {
-        supabase.removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
-      supabase = null;
-      document.getElementById('sb-url-input').value = '';
-      document.getElementById('sb-key-input').value = '';
-      updateSupabaseBadge(false, 'Local');
-      showToast('Supabase sozlamasi tozalandi');
-    };
-
-    window.copySupabaseSql = function() {
-      const sqlEl = document.getElementById('supabase-sql-code');
-      if (!sqlEl) return;
-      navigator.clipboard?.writeText(sqlEl.textContent || '').then(
-        () => showToast('SQL kod nusxalandi'),
-        () => showToast('Nusxalashda xatolik')
-      );
-    };
 
     // --- 4. FORMATTING & TOAST ---
     function fmtNum(num) {
@@ -1380,14 +1072,14 @@ alter publication supabase_realtime add table
       setTimeout(() => toast.classList.add('hidden'), 2400);
     }
 
-    // --- 5. LANGUAGE SWITCHER ---
+    // --- 5. LANGUAGE SWITCHER (UZ / RU) ---
     window.setLang = function(lang) {
       currentLang = lang;
-      ['uz', 'ru', 'zh'].forEach(l => {
+      ['uz', 'ru'].forEach(l => {
         const btn = document.getElementById(`lang-${l}`);
         btn.className = l === lang
-          ? "px-2 py-1 text-[11px] font-bold rounded-lg transition-all bg-white text-slate-900 shadow-xs"
-          : "px-2 py-1 text-[11px] font-bold rounded-lg transition-all text-slate-500 hover:text-slate-900";
+          ? "px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all bg-white text-slate-900 shadow-xs"
+          : "px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all text-slate-500 hover:text-slate-900";
       });
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -1413,66 +1105,24 @@ alter publication supabase_realtime add table
       return String(p || '').replace(/[\s\-\(\)]/g, '');
     }
 
-    window.setAuthMode = function(mode) {
-      authMode = mode;
-      const loginBtn = document.getElementById('mode-login-btn');
-      const regBtn = document.getElementById('mode-register-btn');
-      const nameWrap = document.getElementById('register-name-wrap');
-      const heading = document.getElementById('auth-heading');
-      const submitText = document.getElementById('auth-submit-text');
-
-      if (mode === 'register') {
-        regBtn.className = "py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs transition-all";
-        loginBtn.className = "py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-900 transition-all";
-        nameWrap.classList.remove('hidden');
-        heading.textContent = "Ro‘yxatdan o‘tish";
-        submitText.textContent = "Ro‘yxatdan o‘tish va kirish";
-      } else {
-        loginBtn.className = "py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs transition-all";
-        regBtn.className = "py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-900 transition-all";
-        nameWrap.classList.add('hidden');
-        heading.textContent = "Telefon va kod orqali kirish";
-        submitText.textContent = "Ilovaga kirish";
-      }
-    };
-
     window.handleAuthSubmit = async function(e) {
       e.preventDefault();
-      if (supabase) {
-        try { await pullAllFromSupabase(); } catch {}
-      }
+      try { await pullAllFromSupabase(); } catch {}
 
       const phone = normalizePhone(document.getElementById('login-phone-input').value);
       const code = document.getElementById('login-code-input').value.trim();
 
       if (!phone || !code) return showToast("Telefon raqam va kodni kiriting!");
 
-      if (authMode === 'register') {
-        const name = document.getElementById('auth-name-input').value.trim() || `Admin (${phone.slice(-4)})`;
-        const existing = state.users.find(u => normalizePhone(u.phone) === phone);
-        if (existing) {
-          return showToast("Bu raqam allaqachon ro‘yxatdan o‘tgan. Kirish bo‘limidan kiring.");
-        }
-        const newAdmin = {
-          id: `admin_${Date.now()}`,
-          role: 'admin',
-          name,
-          phone,
-          accessCode: code
-        };
-        state.users.unshift(newAdmin);
-        await saveSettings(newAdmin);
-        loginAsUser(newAdmin, false, true);
-        return;
-      }
-
       const found = state.users.find(u => normalizePhone(u.phone) === phone);
       if (!found) {
         return showToast("Bu raqam ro‘yxatdan o‘tmagan!");
       }
-      if (found.accessCode && found.accessCode !== code) {
+      if (found.accessCode && String(found.accessCode).trim() !== code) {
         return showToast("Kirish kodi noto‘g‘ri!");
       }
+
+      document.getElementById('login-code-input').value = '';
       loginAsUser(found, false, !getPinForUser(found.id));
     };
 
@@ -1524,7 +1174,6 @@ alter publication supabase_realtime add table
       if (!showPinLockIfNeeded()) {
         document.getElementById('pin-lock-box').classList.add('hidden');
         document.getElementById('phone-auth-box').classList.remove('hidden');
-        renderRegisteredUsersOnLogin();
       }
       lucide.createIcons();
     };
@@ -1838,26 +1487,6 @@ alter publication supabase_realtime add table
     };
 
     // --- 11. RENDERING ---
-    function renderRegisteredUsersOnLogin() {
-      const container = document.getElementById('registered-users-list');
-      if (!container) return;
-      container.innerHTML = state.users.map(u => `
-        <button type="button" onclick="quickFillLogin('${u.phone}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 text-left transition-all">
-          <div>
-            <span class="text-xs font-bold text-slate-800 block">${u.name}</span>
-            <span class="text-[11px] text-slate-500">${u.phone}</span>
-          </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${u.role === 'admin' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">${u.role === 'admin' ? 'Admin' : 'Ishchi'}</span>
-        </button>
-      `).join('');
-    }
-
-    window.quickFillLogin = function(phone) {
-      setAuthMode('login');
-      document.getElementById('login-phone-input').value = phone;
-      document.getElementById('login-code-input').focus();
-    };
-
     function renderAdminDashboard() {
       const totalKg = state.adminFlights.reduce((s, f) => s + (Number(f.kg) || 0), 0);
       const totalSum = state.adminFlights.reduce((s, f) => s + (Number(f.total) || 0), 0);
@@ -2015,7 +1644,6 @@ alter publication supabase_realtime add table
     }
 
     function renderAll() {
-      renderRegisteredUsersOnLogin();
       if (currentUser?.role === 'admin') {
         renderAdminDashboard();
         renderAdminHistory();
@@ -2034,7 +1662,7 @@ alter publication supabase_realtime add table
       document.getElementById('phone-auth-box').classList.remove('hidden');
     }
     lucide.createIcons();
-    initSupabase(false);
+    initSupabase();
   </script>
 </body>
 </html>
