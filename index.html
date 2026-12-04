@@ -31,7 +31,6 @@
 </head>
 <body class="text-slate-800 antialiased selection:bg-blue-100">
 
-  <!-- Main Mobile App Container -->
   <div id="app" class="min-h-screen max-w-md mx-auto bg-slate-50 shadow-xl border-x border-slate-200 flex flex-col relative pb-20">
 
     <!-- Toast Notification Banner -->
@@ -141,12 +140,12 @@
                 type="password"
                 id="login-code-input"
                 required
-                placeholder="••••"
+                placeholder="••••••"
                 class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none text-base font-medium transition-all"
               />
             </div>
 
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
+            <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
               <span data-i18n="loginBtn">Ilovaga kirish</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
@@ -523,12 +522,35 @@
     </div>
   </div>
 
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm";
+  <script>
+    // --- DIRECT REST API CONNECTION (NO SDK JWT HEADER CONFLICT) ---
+    const SUPABASE_REST = "https://jyfyrbdvlhteycgzwbus.supabase.co/rest/v1";
+    const SUPABASE_KEY = "sb_publishable_rz1LKOWni_G_msTHsBQpoA_mxMtK6BM";
 
-    // --- HARDCODED SUPABASE CONNECTION (AUTOMATIC ACROSS ALL DEVICES) ---
-    const SUPABASE_URL = "https://jyfyrbdvlhteycgzwbus.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZnlyYmR2bGh0ZXljZ3p3YnVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjkwNzYsImV4cCI6MjExMTk0NTA3Nn0.bQF157TjUV3xC_Or_tLPouEyncx0b7ibyNhNXsznzOI";
+    const DEFAULT_USERS = [
+      { id: "admin_main", role: "admin", name: "ADMIN", phone: "+996998059292", accessCode: "080590" }
+    ];
+
+    async function sbFetch(path, options = {}) {
+      const headers = {
+        "apikey": SUPABASE_KEY,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+      const res = await fetch(`${SUPABASE_REST}/${path}`, {
+        ...options,
+        headers
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}: ${text}`);
+      }
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await res.json();
+      }
+      return null;
+    }
 
     // --- 1. TRANSLATIONS (UZ / RU ONLY) ---
     const i18n = {
@@ -656,17 +678,19 @@
       }
     };
 
-    // --- 2. GLOBAL STATE & PIN STORAGE ---
+    // --- 2. GLOBAL STATE & STORAGE ---
     let currentLang = 'uz';
     let currentUser = null;
     let currentTab = 'tab1';
+    let serverOnline = false;
+    let pollTimer = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v3';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v3';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v2';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v4';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v4';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v4';
 
     let state = {
-      users: [],
+      users: [...DEFAULT_USERS],
       rates: { cny: 7.2, kgs: 87.5 },
       adminFlights: [],
       adminExpenses: [],
@@ -685,11 +709,8 @@
     }
 
     function getPinMap() {
-      try {
-        return JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || '{}');
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || '{}'); }
+      catch { return {}; }
     }
 
     function setPinForUser(userId, pin) {
@@ -699,16 +720,12 @@
     }
 
     function getPinForUser(userId) {
-      const map = getPinMap();
-      return map[userId] || null;
+      return getPinMap()[userId] || null;
     }
 
     function persistLocalState() {
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('Local storage write failed:', err);
-      }
+      try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state)); }
+      catch {}
     }
 
     function loadLocalState() {
@@ -719,25 +736,18 @@
           state = {
             ...state,
             ...parsed,
-            users: Array.isArray(parsed.users) ? parsed.users : [],
+            users: (Array.isArray(parsed.users) && parsed.users.length) ? parsed.users : [...DEFAULT_USERS],
             rates: parsed.rates || { cny: 7.2, kgs: 87.5 }
           };
         }
-      } catch (err) {
-        console.warn('Local storage read failed:', err);
-      }
+      } catch {}
     }
 
     function persistSessionUser(userId) {
       try {
-        if (userId) {
-          localStorage.setItem(SESSION_STORAGE_KEY, userId);
-        } else {
-          localStorage.removeItem(SESSION_STORAGE_KEY);
-        }
-      } catch (err) {
-        console.warn('Session storage error:', err);
-      }
+        if (userId) localStorage.setItem(SESSION_STORAGE_KEY, userId);
+        else localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch {}
     }
 
     function showPinLockIfNeeded() {
@@ -799,13 +809,9 @@
       showToast("PIN-kod saqlandi!");
     };
 
-    // --- 3. SUPABASE CLIENT & REALTIME ---
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-      realtime: { params: { eventsPerSecond: 10 } }
-    });
-    let realtimeChannel = null;
-
+    // --- 3. DIRECT REST SYNC ENGINE (5-SECOND AUTO POLLING) ---
     function updateSyncStatus(connected, labelText) {
+      serverOnline = connected;
       const indicator = document.getElementById('sync-indicator');
       const dot = document.getElementById('sync-dot');
       const modeLabel = document.getElementById('sync-mode-label');
@@ -821,53 +827,61 @@
           : "w-2 h-2 rounded-full bg-amber-500";
       }
       if (modeLabel) {
-        modeLabel.textContent = labelText || (connected ? "Onlayn (Sinxron)" : "Oflayn");
+        modeLabel.textContent = labelText || (connected ? "Onlayn (Sinxron)" : "Avtonom");
       }
     }
 
     async function pullAllFromSupabase() {
       const [
-        settingsRes,
-        workersRes,
-        shipmentsRes,
-        adminExpRes,
-        workerRecRes,
-        workerExpRes,
-        workerHandRes
+        settingsArr,
+        workersArr,
+        shipmentsArr,
+        adminExpArr,
+        workerRecArr,
+        workerExpArr,
+        workerHandArr
       ] = await Promise.all([
-        supabase.from('app_settings').select('*').eq('id', 'main').maybeSingle(),
-        supabase.from('workers').select('*').order('created_at', { ascending: true }),
-        supabase.from('admin_shipments').select('*').order('created_at', { ascending: false }),
-        supabase.from('admin_expenses').select('*').order('created_at', { ascending: false }),
-        supabase.from('worker_records').select('*').order('created_at', { ascending: false }),
-        supabase.from('worker_expenses').select('*').order('created_at', { ascending: false }),
-        supabase.from('worker_handovers').select('*').order('created_at', { ascending: false })
+        sbFetch('app_settings?id=eq.main&select=*'),
+        sbFetch('workers?select=*&order=created_at.asc'),
+        sbFetch('admin_shipments?select=*&order=created_at.desc'),
+        sbFetch('admin_expenses?select=*&order=created_at.desc'),
+        sbFetch('worker_records?select=*&order=created_at.desc'),
+        sbFetch('worker_expenses?select=*&order=created_at.desc'),
+        sbFetch('worker_handovers?select=*&order=created_at.desc')
       ]);
 
-      const firstError =
-        settingsRes.error || workersRes.error || shipmentsRes.error ||
-        adminExpRes.error || workerRecRes.error || workerExpRes.error || workerHandRes.error;
-
-      if (firstError) throw firstError;
-
-      if (settingsRes.data && settingsRes.data.rates) {
+      if (Array.isArray(settingsArr) && settingsArr[0]?.rates) {
         state.rates = {
-          cny: Number(settingsRes.data.rates.cny) || 7.2,
-          kgs: Number(settingsRes.data.rates.kgs) || 87.5
+          cny: Number(settingsArr[0].rates.cny) || 7.2,
+          kgs: Number(settingsArr[0].rates.kgs) || 87.5
         };
       }
 
-      if (Array.isArray(workersRes.data)) {
-        state.users = workersRes.data.map(w => ({
+      if (Array.isArray(workersArr) && workersArr.length > 0) {
+        state.users = workersArr.map(w => ({
           id: w.id,
           role: w.role,
           name: w.name,
           phone: w.phone,
-          accessCode: w.access_code || '1234'
+          accessCode: w.access_code || '080590'
         }));
+      } else if (Array.isArray(workersArr) && workersArr.length === 0) {
+        // Seed default admin into empty Supabase workers table automatically
+        await sbFetch('workers', {
+          method: 'POST',
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify({
+            id: "admin_main",
+            role: "admin",
+            name: "ADMIN",
+            phone: "+996998059292",
+            access_code: "080590",
+            created_at: Date.now()
+          })
+        }).catch(() => {});
       }
 
-      state.adminFlights = (shipmentsRes.data || []).map(r => ({
+      state.adminFlights = (shipmentsArr || []).map(r => ({
         id: r.id,
         flightNo: r.flight_no,
         kg: Number(r.kg) || 0,
@@ -877,14 +891,14 @@
         createdAt: Number(r.created_at) || 0
       }));
 
-      state.adminExpenses = (adminExpRes.data || []).map(r => ({
+      state.adminExpenses = (adminExpArr || []).map(r => ({
         id: r.id,
         name: r.name,
         amount: Number(r.amount) || 0,
         createdAt: Number(r.created_at) || 0
       }));
 
-      state.workerRecords = (workerRecRes.data || []).map(r => ({
+      state.workerRecords = (workerRecArr || []).map(r => ({
         id: r.id,
         workerId: r.worker_id,
         flightNo: r.flight_no,
@@ -896,7 +910,7 @@
         createdAt: Number(r.created_at) || 0
       }));
 
-      state.workerExpenses = (workerExpRes.data || []).map(r => ({
+      state.workerExpenses = (workerExpArr || []).map(r => ({
         id: r.id,
         workerId: r.worker_id,
         note: r.note,
@@ -904,7 +918,7 @@
         createdAt: Number(r.created_at) || 0
       }));
 
-      state.workerHandovers = (workerHandRes.data || []).map(r => ({
+      state.workerHandovers = (workerHandArr || []).map(r => ({
         id: r.id,
         workerId: r.worker_id,
         note: r.note,
@@ -925,45 +939,21 @@
 
       persistLocalState();
       renderAll();
-      if (!currentUser && document.getElementById('pin-lock-box').classList.contains('hidden')) {
-        showPinLockIfNeeded();
-      }
+      updateSyncStatus(true, 'Onlayn (Sinxron)');
       return true;
-    }
-
-    function subscribeSupabaseRealtime() {
-      if (realtimeChannel) {
-        supabase.removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
-      const watchedTables = [
-        'app_settings', 'workers', 'admin_shipments', 'admin_expenses',
-        'worker_records', 'worker_expenses', 'worker_handovers'
-      ];
-      realtimeChannel = supabase.channel('kargo-hisobot-live');
-      watchedTables.forEach(table => {
-        realtimeChannel.on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table },
-          async () => {
-            try { await pullAllFromSupabase(); } catch (err) { console.warn(err); }
-          }
-        );
-      });
-      realtimeChannel.subscribe((status) => {
-        if (status === 'SUBSCRIBED') updateSyncStatus(true, 'Onlayn (Sinxron)');
-      });
     }
 
     async function initSupabase() {
       try {
         await pullAllFromSupabase();
-        subscribeSupabaseRealtime();
-        updateSyncStatus(true, 'Onlayn (Sinxron)');
       } catch (err) {
-        console.warn('Supabase sync error:', err);
-        updateSyncStatus(false, 'Aloqa xatosi');
+        console.warn('Supabase REST sync warning:', err);
+        updateSyncStatus(false, 'Zaxira (Lokal)');
       }
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        try { await pullAllFromSupabase(); } catch {}
+      }, 4500);
     }
 
     function generateId(prefix = 'rec') {
@@ -982,48 +972,56 @@
         state.adminFlights.unshift(payload);
         persistLocalState();
         renderAll();
-        const { error } = await supabase.from('admin_shipments').insert({
-          id, flight_no: payload.flightNo, kg: payload.kg, price: payload.price,
-          pack_expense: payload.packExpense, total: payload.total, created_at: createdAt
-        });
-        if (error) showToast("Serverga yozishda xato!");
+        await sbFetch('admin_shipments', {
+          method: 'POST',
+          body: JSON.stringify({
+            id, flight_no: payload.flightNo, kg: payload.kg, price: payload.price,
+            pack_expense: payload.packExpense, total: payload.total, created_at: createdAt
+          })
+        }).catch(() => showToast("Serverga yozishda xato!"));
       } else if (colName === 'adminExpenses') {
         state.adminExpenses.unshift(payload);
         persistLocalState();
         renderAll();
-        const { error } = await supabase.from('admin_expenses').insert({
-          id, name: payload.name, amount: payload.amount, created_at: createdAt
-        });
-        if (error) showToast("Serverga yozishda xato!");
+        await sbFetch('admin_expenses', {
+          method: 'POST',
+          body: JSON.stringify({ id, name: payload.name, amount: payload.amount, created_at: createdAt })
+        }).catch(() => showToast("Serverga yozishda xato!"));
       } else if (colName === 'workerRecords') {
         state.workerRecords.unshift(payload);
         persistLocalState();
         renderAll();
-        const { error } = await supabase.from('worker_records').insert({
-          id, worker_id: payload.workerId, flight_no: payload.flightNo,
-          accepted_kg: payload.acceptedKg, distributed_kg: payload.distributedKg,
-          bez_kod_kg: payload.bezKodKg, total_sum: payload.totalSum,
-          trash_kg: payload.trashKg, created_at: createdAt
-        });
-        if (error) showToast("Serverga yozishda xato!");
+        await sbFetch('worker_records', {
+          method: 'POST',
+          body: JSON.stringify({
+            id, worker_id: payload.workerId, flight_no: payload.flightNo,
+            accepted_kg: payload.acceptedKg, distributed_kg: payload.distributedKg,
+            bez_kod_kg: payload.bezKodKg, total_sum: payload.totalSum,
+            trash_kg: payload.trashKg, created_at: createdAt
+          })
+        }).catch(() => showToast("Serverga yozishda xato!"));
       } else if (colName === 'workerExpenses') {
         state.workerExpenses.unshift(payload);
         persistLocalState();
         renderAll();
-        const { error } = await supabase.from('worker_expenses').insert({
-          id, worker_id: payload.workerId, note: payload.note,
-          amount: payload.amount, created_at: createdAt
-        });
-        if (error) showToast("Serverga yozishda xato!");
+        await sbFetch('worker_expenses', {
+          method: 'POST',
+          body: JSON.stringify({
+            id, worker_id: payload.workerId, note: payload.note,
+            amount: payload.amount, created_at: createdAt
+          })
+        }).catch(() => showToast("Serverga yozishda xato!"));
       } else if (colName === 'workerHandovers') {
         state.workerHandovers.unshift(payload);
         persistLocalState();
         renderAll();
-        const { error } = await supabase.from('worker_handovers').insert({
-          id, worker_id: payload.workerId, note: payload.note,
-          amount: payload.amount, created_at: createdAt
-        });
-        if (error) showToast("Serverga yozishda xato!");
+        await sbFetch('worker_handovers', {
+          method: 'POST',
+          body: JSON.stringify({
+            id, worker_id: payload.workerId, note: payload.note,
+            amount: payload.amount, created_at: createdAt
+          })
+        }).catch(() => showToast("Serverga yozishda xato!"));
       }
     }
 
@@ -1032,31 +1030,37 @@
         state.adminFlights = state.adminFlights.filter(i => i.id !== id);
         persistLocalState();
         renderAll();
-        await supabase.from('admin_shipments').delete().eq('id', id);
+        await sbFetch(`admin_shipments?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
       } else if (colName === 'adminExpenses') {
         state.adminExpenses = state.adminExpenses.filter(i => i.id !== id);
         persistLocalState();
         renderAll();
-        await supabase.from('admin_expenses').delete().eq('id', id);
+        await sbFetch(`admin_expenses?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
       }
     }
 
     async function saveSettings(updatedUserObj = null) {
       persistLocalState();
       renderAll();
-      await supabase.from('app_settings').upsert({
-        id: 'main', rates: state.rates, updated_at: Date.now()
-      });
+      await sbFetch('app_settings', {
+        method: 'POST',
+        headers: { "Prefer": "resolution=merge-duplicates" },
+        body: JSON.stringify({ id: 'main', rates: state.rates, updated_at: Date.now() })
+      }).catch(() => {});
+
       if (updatedUserObj) {
-        const { error } = await supabase.from('workers').upsert({
-          id: updatedUserObj.id,
-          role: updatedUserObj.role,
-          name: updatedUserObj.name,
-          phone: updatedUserObj.phone,
-          access_code: updatedUserObj.accessCode || '1234',
-          created_at: Date.now()
-        });
-        if (error) showToast("Ishchi ma’lumoti serverga yozilmadi!");
+        await sbFetch('workers', {
+          method: 'POST',
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify({
+            id: updatedUserObj.id,
+            role: updatedUserObj.role,
+            name: updatedUserObj.name,
+            phone: updatedUserObj.phone,
+            access_code: updatedUserObj.accessCode || '1234',
+            created_at: Date.now()
+          })
+        }).catch(() => showToast("Ishchi ma’lumoti serverga yozilmadi!"));
       }
     }
 
@@ -1102,7 +1106,9 @@
 
     // --- 6. AUTHENTICATION & NAVIGATION ---
     function normalizePhone(p) {
-      return String(p || '').replace(/[\s\-\(\)]/g, '');
+      let clean = String(p || '').replace(/[\s\-\(\)]/g, '');
+      if (clean && !clean.startsWith('+')) clean = '+' + clean;
+      return clean;
     }
 
     window.handleAuthSubmit = async function(e) {
