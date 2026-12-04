@@ -62,14 +62,14 @@
           <button onclick="setLang('zh')" id="lang-zh" class="px-2 py-1 text-[11px] font-bold rounded-lg transition-all text-slate-500 hover:text-slate-900">ZH</button>
         </div>
 
-        <!-- Currency Rates Button -->
-        <button onclick="openRatesModal()" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold transition-all">
+        <!-- Currency Rates Button (Admin only) -->
+        <button onclick="openRatesModal()" id="rates-header-btn" class="hidden items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold transition-all">
           <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600"></i>
           <span data-i18n="ratesBtn">Kurslar</span>
         </button>
 
-        <!-- Supabase Connection Button -->
-        <button onclick="openSupabaseModal()" id="supabase-header-btn" class="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 px-2 py-1.5 rounded-xl border border-emerald-200 text-[11px] font-bold transition-all" title="Supabase sozlamalari">
+        <!-- Supabase Connection Button (Admin only) -->
+        <button onclick="openSupabaseModal()" id="supabase-header-btn" class="hidden items-center gap-1 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 px-2 py-1.5 rounded-xl border border-emerald-200 text-[11px] font-bold transition-all" title="Supabase sozlamalari">
           <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span>DB</span>
         </button>
@@ -87,7 +87,7 @@
     <main id="login-screen" class="flex-1 p-5 flex flex-col justify-center">
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-5">
 
-        <!-- A) PIN LOCK SCREEN (Shown when PIN is set and app locked) -->
+        <!-- A) PIN LOCK SCREEN -->
         <div id="pin-lock-box" class="hidden space-y-4">
           <div class="text-center space-y-1.5">
             <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2 border border-blue-100">
@@ -130,7 +130,6 @@
             <p id="auth-subheading" class="text-xs text-slate-500">Telefon raqam va kirish kodingizni kiriting</p>
           </div>
 
-          <!-- Mode Switch: Login vs Register -->
           <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl border border-slate-200">
             <button type="button" id="mode-login-btn" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs transition-all">
               Kirish
@@ -179,7 +178,6 @@
             </button>
           </form>
 
-          <!-- Registered Accounts Quick Access -->
           <div class="pt-3 border-t border-slate-100 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="registeredUsersTitle">Ro‘yxatdagi raqamlar</span>
@@ -479,7 +477,7 @@
       </div>
     </div>
 
-    <!-- MODAL 1: CURRENCY EXCHANGE RATES -->
+    <!-- MODAL 1: CURRENCY EXCHANGE RATES (ADMIN) -->
     <div id="rates-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
       <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4">
         <div class="flex items-center justify-between">
@@ -519,9 +517,7 @@
           <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">KGS</span>
         </div>
 
-        <div id="worker-detail-body" class="flex-1 overflow-y-auto p-4 space-y-4">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="worker-detail-body" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
       </div>
     </div>
 
@@ -554,7 +550,7 @@
       </div>
     </div>
 
-    <!-- MODAL 4: SUPABASE CONNECTION & SETUP -->
+    <!-- MODAL 4: SUPABASE CONNECTION & SETUP (ADMIN) -->
     <div id="supabase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between">
@@ -870,7 +866,7 @@ alter publication supabase_realtime add table
     let currentLang = 'uz';
     let currentUser = null;
     let currentTab = 'tab1';
-    let authMode = 'login'; // 'login' | 'register'
+    let authMode = 'login';
 
     const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v2';
     const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v2';
@@ -890,6 +886,21 @@ alter publication supabase_realtime add table
       workerExpenses: [],
       workerHandovers: []
     };
+
+    function syncHeaderButtonsVisibility() {
+      const ratesBtn = document.getElementById('rates-header-btn');
+      const sbBtn = document.getElementById('supabase-header-btn');
+      const isAdmin = currentUser?.role === 'admin';
+
+      if (ratesBtn) {
+        ratesBtn.classList.toggle('hidden', !isAdmin);
+        ratesBtn.classList.toggle('flex', isAdmin);
+      }
+      if (sbBtn) {
+        sbBtn.classList.toggle('hidden', !isAdmin);
+        sbBtn.classList.toggle('flex', isAdmin);
+      }
+    }
 
     function getPinMap() {
       try {
@@ -1151,6 +1162,9 @@ alter publication supabase_realtime add table
 
       persistLocalState();
       renderAll();
+      if (!currentUser && document.getElementById('pin-lock-box').classList.contains('hidden')) {
+        showPinLockIfNeeded();
+      }
       return true;
     }
 
@@ -1424,6 +1438,10 @@ alter publication supabase_realtime add table
 
     window.handleAuthSubmit = async function(e) {
       e.preventDefault();
+      if (supabase) {
+        try { await pullAllFromSupabase(); } catch {}
+      }
+
       const phone = normalizePhone(document.getElementById('login-phone-input').value);
       const code = document.getElementById('login-code-input').value.trim();
 
@@ -1448,7 +1466,6 @@ alter publication supabase_realtime add table
         return;
       }
 
-      // Login mode: allow default admin code or matching user code
       const found = state.users.find(u => normalizePhone(u.phone) === phone);
       if (!found) {
         return showToast("Bu raqam ro‘yxatdan o‘tmagan!");
@@ -1462,6 +1479,8 @@ alter publication supabase_realtime add table
     function loginAsUser(user, silent = false, promptPin = false) {
       currentUser = user;
       persistSessionUser(user.id);
+      syncHeaderButtonsVisibility();
+
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('logout-btn').classList.remove('hidden');
       document.getElementById('bottom-nav').classList.remove('hidden');
@@ -1493,6 +1512,8 @@ alter publication supabase_realtime add table
 
     window.logoutUser = function() {
       currentUser = null;
+      syncHeaderButtonsVisibility();
+
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('admin-screen').classList.add('hidden');
       document.getElementById('worker-screen').classList.add('hidden');
@@ -1532,6 +1553,7 @@ alter publication supabase_realtime add table
 
     // --- 7. CURRENCY RATES MODAL ---
     window.openRatesModal = function() {
+      if (currentUser?.role !== 'admin') return;
       document.getElementById('rate-cny').value = state.rates.cny;
       document.getElementById('rate-kgs').value = state.rates.kgs;
       document.getElementById('rates-modal').classList.remove('hidden');
@@ -2005,6 +2027,7 @@ alter publication supabase_realtime add table
 
     // --- INITIALIZATION ---
     loadLocalState();
+    syncHeaderButtonsVisibility();
     renderAll();
     if (!showPinLockIfNeeded()) {
       document.getElementById('pin-lock-box').classList.add('hidden');
