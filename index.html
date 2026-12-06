@@ -287,13 +287,13 @@
           <form onsubmit="handleAdminSendFlight(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="flightNumberLabel">Reys raqami</label>
-              <input type="text" id="admin-flight-no" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
+              <input type="text" id="admin-flight-no" required oninput="syncFlightNoToRows()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
             </div>
 
-            <!-- Sequential Multi-Item Rows (1, 2, 3, 4+ goods in one shipment) -->
+            <!-- Sequential Multi-Item Rows (Flight Number kept per row, no item name field) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold text-slate-700">Nakladnoy tovarlari (ketma-ket)</label>
+                <label class="block text-xs font-semibold text-slate-700">Reys qatorlari (ketma-ket)</label>
                 <button type="button" onclick="addAdminFlightItemRow()" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Tovar qo‘shish</span>
@@ -397,7 +397,7 @@
             <p id="worker-stat-distributed" class="text-lg font-bold text-emerald-600">0 kg</p>
           </div>
           <div onclick="openWorkerSectionHistory('bezkod')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 hover:border-amber-300 shadow-xs cursor-pointer">
-            <p class="text-xs font-medium text-slate-500 mb-1" data-i18n="bezKodKgLabel">Bez kod (kg)</p>
+            <p class="text-xs font-medium text-slate-500 mb-1" data-i18n="bezKodKgLabel">Bez kod zaxira (kg)</p>
             <p id="worker-stat-bezkod" class="text-lg font-bold text-amber-600">0 kg</p>
           </div>
           <div onclick="openWorkerSectionHistory('trash')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 hover:border-rose-300 shadow-xs cursor-pointer">
@@ -432,10 +432,10 @@
           <form onsubmit="handleWorkerReceiveSubmit(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="flightNumberLabel">Reys raqami</label>
-              <input type="text" id="worker-rec-flight" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
+              <input type="text" id="worker-rec-flight" required oninput="syncWorkerFlightNoToRows()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
             </div>
 
-            <!-- Sequential Multi-Item Rows for Worker Receive/Distribution -->
+            <!-- Sequential Multi-Item Rows for Worker Receive/Distribution (No required validation, flight no shown) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label class="block text-xs font-semibold text-slate-700">Qabul/tarqatish qatorlari (ketma-ket)</label>
@@ -460,6 +460,10 @@
             <div class="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70 flex items-center justify-between text-xs">
               <span class="text-slate-600">Jami qabul / tarqatilgan:</span>
               <span id="worker-rec-kg-summary" class="font-bold text-slate-900">0 / 0 kg</span>
+            </div>
+            <div class="bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200/70 flex items-center justify-between text-xs">
+              <span class="text-amber-800">Bez koddan yechiladi / Qolgan zaxira:</span>
+              <span id="worker-rec-bezkod-preview" class="font-bold text-amber-900">0 kg / 0 kg</span>
             </div>
             <div class="bg-rose-50 px-3.5 py-2.5 rounded-xl border border-rose-200/70 flex items-center justify-between">
               <span class="text-xs font-medium text-rose-600" data-i18n="trashAutoLabel">Musur (avtomatik):</span>
@@ -691,7 +695,7 @@
         handoverNotePlaceholder: "Izoh (ixtiyoriy)",
         acceptedKgLabel: "Qabul qilingan (kg)",
         distributedKgLabel: "Tarqatilgan (kg)",
-        bezKodKgLabel: "Bez kod (kg)",
+        bezKodKgLabel: "Bez kod zaxira (kg)",
         trashAutoLabel: "Musur (avtomatik)",
         expenseAndHandoverHistory: "Rasxod va topshirilgan pullar istoriyasi",
         incomingFlightsTitle: "Xitoydan yuborilgan reyslar",
@@ -752,7 +756,7 @@
         handoverNotePlaceholder: "Примечание (необяз.)",
         acceptedKgLabel: "Принято (кг)",
         distributedKgLabel: "Роздано (кг)",
-        bezKodKgLabel: "Без код (кг)",
+        bezKodKgLabel: "Без код остаток (кг)",
         trashAutoLabel: "Мусор (автомат.)",
         expenseAndHandoverHistory: "История расходов и сданных денег",
         incomingFlightsTitle: "Рейсы из Китая",
@@ -779,9 +783,9 @@
     let currentTab = 'tab1';
     let pollTimer = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v7';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v7';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v7';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v8';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v8';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v8';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -804,7 +808,6 @@
       return '$';
     }
 
-    // Convert amount entered in `fromCurr` ('USD' | 'CNY' | 'KGS') into USD
     function toUsd(amount, fromCurr = 'USD') {
       const val = Number(amount) || 0;
       const cnyRate = Number(state.rates?.cny) || 7.2;
@@ -815,7 +818,6 @@
       return val;
     }
 
-    // Convert USD amount into target currency ('USD' | 'CNY' | 'KGS')
     function fromUsd(usdAmount, toCurr = getBaseCurrency()) {
       const val = Number(usdAmount) || 0;
       const cnyRate = Number(state.rates?.cny) || 7.2;
@@ -873,7 +875,9 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
+          || localStorage.getItem('kargo_hisobot_local_state_v7')
+          || localStorage.getItem('kargo_hisobot_local_state_v6');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -1046,7 +1050,6 @@
         }
       }
 
-      // Preserve local extra metadata (items, status, currency) if present in localStorage
       const localFlightsById = Object.fromEntries((state.adminFlights || []).map(f => [f.id, f]));
       state.adminFlights = (shipmentsArr || []).map(r => {
         const loc = localFlightsById[r.id] || {};
@@ -1091,6 +1094,7 @@
           acceptedKg: Number(r.accepted_kg) || 0,
           distributedKg: Number(r.distributed_kg) || 0,
           bezKodKg: Number(r.bez_kod_kg) || 0,
+          bezKodDeducted: loc.bezKodDeducted != null ? Number(loc.bezKodDeducted) : 0,
           totalSum: Number(r.total_sum) || 0,
           trashKg: Number(r.trash_kg) || 0,
           items: Array.isArray(loc.items) ? loc.items : [],
@@ -1114,7 +1118,6 @@
         createdAt: Number(r.created_at) || 0
       }));
 
-      // Auto-mark flight as received if a worker recorded receiving it
       const receivedFlightNos = new Set(state.workerRecords.map(wr => String(wr.flightNo || '').trim().toLowerCase()));
       state.adminFlights.forEach(f => {
         if (receivedFlightNos.has(String(f.flightNo || '').trim().toLowerCase())) {
@@ -1189,7 +1192,6 @@
         }).catch(() => showToast("Serverga yozilmadi!"));
       } else if (colName === 'workerRecords') {
         state.workerRecords.unshift(payload);
-        // Mark matching flight as received
         state.adminFlights.forEach(f => {
           if (String(f.flightNo || '').trim().toLowerCase() === String(payload.flightNo || '').trim().toLowerCase()) {
             f.status = 'received';
@@ -1486,16 +1488,20 @@
       showToast("Kurslar va valyuta saqlandi");
     };
 
-    // --- 8. ADMIN ACTIONS & SEQUENTIAL MULTI-ITEM ROWS ---
+    // --- 8. ADMIN ACTIONS & SEQUENTIAL MULTI-ITEM ROWS (FLIGHT NO PER ROW, NO ITEM NAME) ---
+    function getCurrentAdminFlightNo() {
+      return document.getElementById('admin-flight-no')?.value.trim() || 'Reys';
+    }
+
     function createAdminFlightRowHtml(index) {
       const sym = currencySymbol();
+      const flightLabel = getCurrentAdminFlightNo();
       return `
         <div class="admin-flight-row p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-500">#${index + 1} Tovar</span>
+            <span class="text-[11px] font-bold text-blue-700">#${index + 1} • Reys: <span class="row-flight-tag">${flightLabel}</span></span>
             ${index > 0 ? `<button type="button" onclick="this.closest('.admin-flight-row').remove(); updateAdminFlightPreview();" class="text-[11px] text-rose-600 font-semibold">O‘chirish</button>` : ''}
           </div>
-          <input type="text" data-field="itemName" placeholder="Tovar nomi (masalan: Kiyim / Poyabzal)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           <div class="grid grid-cols-2 gap-2">
             <input type="number" step="any" data-field="kg" required oninput="updateAdminFlightPreview()" placeholder="Kilogramm (kg)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
             <input type="number" step="any" data-field="price" required oninput="updateAdminFlightPreview()" placeholder="1 kg narxi (${sym})" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
@@ -1503,6 +1509,13 @@
         </div>
       `;
     }
+
+    window.syncFlightNoToRows = function() {
+      const flightLabel = getCurrentAdminFlightNo();
+      document.querySelectorAll('#admin-flight-items-container .row-flight-tag').forEach(el => {
+        el.textContent = flightLabel;
+      });
+    };
 
     function ensureAdminFlightRowsInit() {
       const container = document.getElementById('admin-flight-items-container');
@@ -1520,12 +1533,12 @@
     };
 
     function readAdminFlightRows() {
+      const flightNo = getCurrentAdminFlightNo();
       const rows = Array.from(document.querySelectorAll('#admin-flight-items-container .admin-flight-row'));
       return rows.map((row, idx) => {
-        const itemName = row.querySelector('[data-field="itemName"]')?.value.trim() || `Tovar ${idx + 1}`;
         const kg = parseFloat(row.querySelector('[data-field="kg"]')?.value) || 0;
         const price = parseFloat(row.querySelector('[data-field="price"]')?.value) || 0;
-        return { itemName, kg, price, lineTotal: kg * price };
+        return { flightNo, rowIndex: idx + 1, kg, price, lineTotal: kg * price };
       }).filter(r => r.kg > 0 || r.price > 0);
     }
 
@@ -1545,7 +1558,6 @@
 
       const curr = getBaseCurrency();
       const amountUsd = toUsd(amount, curr);
-      // Store CNY equivalent in DB `amount` column for compatibility while keeping exact `amountUsd`
       const dbAmount = curr === 'CNY' ? amount : fromUsd(amountUsd, 'CNY');
 
       await saveCollectionItem('adminExpenses', {
@@ -1605,22 +1617,33 @@
       showToast("Rasxod o‘chirildi");
     };
 
-    // --- 9. WORKER ACTIONS & SEQUENTIAL RECEIVE ROWS ---
+    // --- 9. WORKER ACTIONS & BEZ-KOD INVENTORY OFFSET ---
+    function getCurrentWorkerFlightNo() {
+      return document.getElementById('worker-rec-flight')?.value.trim() || 'Reys';
+    }
+
     function createWorkerReceiveRowHtml(index) {
+      const flightLabel = getCurrentWorkerFlightNo();
       return `
         <div class="worker-rec-row p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-500">#${index + 1} Tovar qatori</span>
+            <span class="text-[11px] font-bold text-emerald-700">#${index + 1} • Reys: <span class="rec-row-flight-tag">${flightLabel}</span></span>
             ${index > 0 ? `<button type="button" onclick="this.closest('.worker-rec-row').remove(); updateWorkerReceivePreview();" class="text-[11px] text-rose-600 font-semibold">O‘chirish</button>` : ''}
           </div>
-          <input type="text" data-field="itemName" placeholder="Tovar nomi (ixtiyoriy)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           <div class="grid grid-cols-2 gap-2">
-            <input type="number" step="any" data-field="acceptedKg" required oninput="updateWorkerReceivePreview()" placeholder="Qabul qilingan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
-            <input type="number" step="any" data-field="distributedKg" required oninput="updateWorkerReceivePreview()" placeholder="Tarqatilgan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="number" step="any" data-field="acceptedKg" oninput="updateWorkerReceivePreview()" placeholder="Qabul qilingan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="number" step="any" data-field="distributedKg" oninput="updateWorkerReceivePreview()" placeholder="Tarqatilgan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           </div>
         </div>
       `;
     }
+
+    window.syncWorkerFlightNoToRows = function() {
+      const flightLabel = getCurrentWorkerFlightNo();
+      document.querySelectorAll('#worker-receive-rows-container .rec-row-flight-tag').forEach(el => {
+        el.textContent = flightLabel;
+      });
+    };
 
     function ensureWorkerReceiveRowsInit() {
       const container = document.getElementById('worker-receive-rows-container');
@@ -1638,44 +1661,78 @@
     };
 
     function readWorkerReceiveRows() {
+      const flightNo = getCurrentWorkerFlightNo();
       const rows = Array.from(document.querySelectorAll('#worker-receive-rows-container .worker-rec-row'));
       return rows.map((row, idx) => ({
-        itemName: row.querySelector('[data-field="itemName"]')?.value.trim() || `Qator ${idx + 1}`,
+        flightNo,
+        rowIndex: idx + 1,
         acceptedKg: parseFloat(row.querySelector('[data-field="acceptedKg"]')?.value) || 0,
         distributedKg: parseFloat(row.querySelector('[data-field="distributedKg"]')?.value) || 0
       }));
     }
 
     function getWorkerStats(workerId) {
-      const recs = state.workerRecords.filter(r => r.workerId === workerId && isWithinDateFilter(r.createdAt));
+      const allRecsForWorker = state.workerRecords.filter(r => r.workerId === workerId);
+      const recs = allRecsForWorker.filter(r => isWithinDateFilter(r.createdAt));
       const exps = state.workerExpenses.filter(r => r.workerId === workerId && isWithinDateFilter(r.createdAt));
       const hands = state.workerHandovers.filter(r => r.workerId === workerId && isWithinDateFilter(r.createdAt));
 
       const acceptedKg = recs.reduce((s, r) => s + (Number(r.acceptedKg) || 0), 0);
       const distributedKg = recs.reduce((s, r) => s + (Number(r.distributedKg) || 0), 0);
-      const bezKodKg = recs.reduce((s, r) => s + (Number(r.bezKodKg) || 0), 0);
+      const bezKodAddedKg = recs.reduce((s, r) => s + (Number(r.bezKodKg) || 0), 0);
+      const bezKodDeductedKg = recs.reduce((s, r) => s + (Number(r.bezKodDeducted) || 0), 0);
+      const bezKodBalanceKg = Math.max(0, bezKodAddedKg - bezKodDeductedKg);
+
+      // All-time bez-kod balance for live entry calculation
+      const totalAddedAllTime = allRecsForWorker.reduce((s, r) => s + (Number(r.bezKodKg) || 0), 0);
+      const totalDeductedAllTime = allRecsForWorker.reduce((s, r) => s + (Number(r.bezKodDeducted) || 0), 0);
+      const liveBezKodStockKg = Math.max(0, totalAddedAllTime - totalDeductedAllTime);
+
       const trashKg = recs.reduce((s, r) => s + (Number(r.trashKg) || 0), 0);
       const totalIncome = recs.reduce((s, r) => s + (Number(r.totalSum) || 0), 0);
       const totalExpenses = exps.reduce((s, r) => s + (Number(r.amount) || 0), 0);
       const totalHanded = hands.reduce((s, r) => s + (Number(r.amount) || 0), 0);
       const debt = totalIncome - totalExpenses - totalHanded;
 
-      return { recs, exps, hands, acceptedKg, distributedKg, bezKodKg, trashKg, totalIncome, totalExpenses, totalHanded, debt };
+      return {
+        recs, exps, hands,
+        acceptedKg, distributedKg,
+        bezKodKg: bezKodBalanceKg,
+        bezKodAddedKg, bezKodDeductedKg, liveBezKodStockKg,
+        trashKg, totalIncome, totalExpenses, totalHanded, debt
+      };
+    }
+
+    function computeReceiveBreakdown(acceptedKg, distributedKg, bezKodInputKg, liveStockKg) {
+      const excessDistributed = Math.max(0, distributedKg - acceptedKg);
+      const availableStock = liveStockKg + bezKodInputKg;
+      const deductedFromBezKod = Math.min(availableStock, excessDistributed);
+      const remainingStock = Math.max(0, availableStock - deductedFromBezKod);
+      const trashKg = Math.max(0, excessDistributed - deductedFromBezKod);
+      return { excessDistributed, deductedFromBezKod, remainingStock, trashKg };
     }
 
     window.updateWorkerReceivePreview = function() {
       const rows = readWorkerReceiveRows();
       const accepted = rows.reduce((s, r) => s + r.acceptedKg, 0);
       const distributed = rows.reduce((s, r) => s + r.distributedKg, 0);
-      const bezKod = parseFloat(document.getElementById('worker-rec-bezkod').value) || 0;
-      const trash = Math.max(0, accepted - distributed - bezKod);
+      const bezKodInput = parseFloat(document.getElementById('worker-rec-bezkod')?.value) || 0;
+      const liveStock = currentUser ? getWorkerStats(currentUser.id).liveBezKodStockKg : 0;
+
+      const calc = computeReceiveBreakdown(accepted, distributed, bezKodInput, liveStock);
+
       const sumEl = document.getElementById('worker-rec-kg-summary');
       if (sumEl) sumEl.textContent = `${fmtNum(accepted)} / ${fmtNum(distributed)} kg`;
-      document.getElementById('worker-rec-trash-preview').textContent = `${fmtNum(trash)} kg`;
+
+      const bkEl = document.getElementById('worker-rec-bezkod-preview');
+      if (bkEl) bkEl.textContent = `-${fmtNum(calc.deductedFromBezKod)} kg / Zaxira: ${fmtNum(calc.remainingStock)} kg`;
+
+      document.getElementById('worker-rec-trash-preview').textContent = `${fmtNum(calc.trashKg)} kg`;
     };
 
     window.selectIncomingFlight = function(flightNo) {
       document.getElementById('worker-rec-flight').value = flightNo;
+      syncWorkerFlightNoToRows();
       showToast(`Reys tanlandi: ${flightNo}`);
     };
 
@@ -1688,11 +1745,21 @@
       const distributedKg = rows.reduce((s, r) => s + r.distributedKg, 0);
       const bezKodKg = parseFloat(document.getElementById('worker-rec-bezkod').value) || 0;
       const totalSum = parseFloat(document.getElementById('worker-rec-total-input').value) || 0;
-      if (!flightNo || acceptedKg <= 0) return;
+      if (!flightNo) return showToast("Reys raqamini kiriting!");
 
-      const trashKg = Math.max(0, acceptedKg - distributedKg - bezKodKg);
+      const liveStock = getWorkerStats(currentUser.id).liveBezKodStockKg;
+      const calc = computeReceiveBreakdown(acceptedKg, distributedKg, bezKodKg, liveStock);
+
       await saveCollectionItem('workerRecords', {
-        workerId: currentUser.id, flightNo, acceptedKg, distributedKg, bezKodKg, totalSum, trashKg, items: rows
+        workerId: currentUser.id,
+        flightNo,
+        acceptedKg,
+        distributedKg,
+        bezKodKg,
+        bezKodDeducted: calc.deductedFromBezKod,
+        totalSum,
+        trashKg: calc.trashKg,
+        items: rows
       });
 
       document.getElementById('worker-rec-flight').value = '';
@@ -1794,7 +1861,7 @@
               <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div>
                   <b class="text-slate-900">Reys: ${f.flightNo}</b>
-                  <span class="block text-[11px] text-slate-500">${fmtDate(f.createdAt)} • ${f.items?.length ? f.items.map(i => i.itemName).join(', ') : 'Yuk'}</span>
+                  <span class="block text-[11px] text-slate-500">${fmtDate(f.createdAt)} • ${f.items?.length ? `${f.items.length} ta qator` : 'Yuk'}</span>
                 </div>
                 <div class="text-right">
                   <b class="text-slate-900 block">${fmtNum(f.kg)} kg</b>
@@ -1894,7 +1961,7 @@
           income: "Jami tushum istoriyasi",
           accepted: "Qabul qilingan yuklar istoriyasi",
           distributed: "Tarqatilgan yuklar istoriyasi",
-          bezkod: "Bez kod yuklar istoriyasi",
+          bezkod: "Bez kod zaxira va yechish istoriyasi",
           trash: "Musur (farq) istoriyasi"
         };
         titleEl.textContent = labels[sectionKind] || "Istoriya";
@@ -1904,7 +1971,7 @@
               <span>Reys: ${r.flightNo}</span>
               <span class="text-emerald-700">${fmtNum(r.totalSum)} so‘m</span>
             </div>
-            <div class="text-[11px] text-slate-500">${fmtDate(r.createdAt)} • Qabul: <b>${fmtNum(r.acceptedKg)} kg</b> • Tarq: <b>${fmtNum(r.distributedKg)} kg</b> • Bez kod: <b>${fmtNum(r.bezKodKg)} kg</b> • Musur: <b class="text-rose-600">${fmtNum(r.trashKg)} kg</b></div>
+            <div class="text-[11px] text-slate-500">${fmtDate(r.createdAt)} • Qabul: <b>${fmtNum(r.acceptedKg)} kg</b> • Tarq: <b>${fmtNum(r.distributedKg)} kg</b> • Bez kod (+): <b>${fmtNum(r.bezKodKg)} kg</b> • Bez kod (-): <b class="text-amber-700">${fmtNum(r.bezKodDeducted || 0)} kg</b> • Musur: <b class="text-rose-600">${fmtNum(r.trashKg)} kg</b></div>
           </div>
         `).join('') : '<p class="text-slate-400 text-center py-4">Ma’lumot yo‘q</p>';
       } else if (sectionKind === 'expenses') {
@@ -1988,6 +2055,7 @@
                 <span>Qabul: <b>${fmtNum(r.acceptedKg)}</b></span>
                 <span>Tarq: <b>${fmtNum(r.distributedKg)}</b></span>
                 <span>Bez kod: <b>${fmtNum(r.bezKodKg)}</b></span>
+                <span class="text-amber-700">Bez kod yechilgan: <b>${fmtNum(r.bezKodDeducted || 0)}</b></span>
                 <span class="text-rose-600">Musur: <b>${fmtNum(r.trashKg)}</b></span>
               </div>
             </div>
@@ -2147,7 +2215,7 @@
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Qabul qilindi</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Yo‘lda</span>`;
           const itemsSummary = Array.isArray(item.items) && item.items.length
-            ? item.items.map(i => `${i.itemName} (${fmtNum(i.kg)}kg)`).join(', ')
+            ? item.items.map(i => `Reys ${i.flightNo || item.flightNo} #${i.rowIndex || ''}: ${fmtNum(i.kg)}kg`).join(' | ')
             : `${fmtNum(item.kg)} kg`;
           return `
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
@@ -2252,6 +2320,7 @@
             <span>Qabul: <b>${fmtNum(r.acceptedKg)}</b></span>
             <span>Tarqatilgan: <b>${fmtNum(r.distributedKg)}</b></span>
             <span>Bez kod: <b>${fmtNum(r.bezKodKg)}</b></span>
+            <span class="text-amber-700">Bez kod yechilgan: <b>${fmtNum(r.bezKodDeducted || 0)}</b></span>
             <span class="text-rose-600">Musur: <b>${fmtNum(r.trashKg)}</b></span>
           </div>
         </div>
@@ -2266,6 +2335,7 @@
       } else if (currentUser?.role === 'worker') {
         renderWorkerDashboard();
         renderWorkerReceiveTab();
+        updateWorkerReceivePreview();
       }
     }
 
