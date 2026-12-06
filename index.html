@@ -1683,7 +1683,6 @@
       const bezKodDeductedKg = recs.reduce((s, r) => s + (Number(r.bezKodDeducted) || 0), 0);
       const bezKodBalanceKg = Math.max(0, bezKodAddedKg - bezKodDeductedKg);
 
-      // All-time bez-kod balance for live entry calculation
       const totalAddedAllTime = allRecsForWorker.reduce((s, r) => s + (Number(r.bezKodKg) || 0), 0);
       const totalDeductedAllTime = allRecsForWorker.reduce((s, r) => s + (Number(r.bezKodDeducted) || 0), 0);
       const liveBezKodStockKg = Math.max(0, totalAddedAllTime - totalDeductedAllTime);
