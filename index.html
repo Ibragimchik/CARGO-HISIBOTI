@@ -286,11 +286,11 @@
           </div>
           <form onsubmit="handleAdminSendFlight(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="flightNumberLabel">Reys raqami</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="flightNumberLabel">Asosiy reys raqami</label>
               <input type="text" id="admin-flight-no" required oninput="syncFlightNoToRows()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
             </div>
 
-            <!-- Sequential Multi-Item Rows (Flight Number kept per row, no item name field) -->
+            <!-- Sequential Multi-Item Rows (Each row has its own editable flight number input) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label class="block text-xs font-semibold text-slate-700">Reys qatorlari (ketma-ket)</label>
@@ -431,11 +431,11 @@
           <h3 class="text-sm font-bold text-slate-900" data-i18n="receiveAndDistributeTitle">Reysni qabul qilish va tarqatish</h3>
           <form onsubmit="handleWorkerReceiveSubmit(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="flightNumberLabel">Reys raqami</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="flightNumberLabel">Asosiy reys raqami</label>
               <input type="text" id="worker-rec-flight" required oninput="syncWorkerFlightNoToRows()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
             </div>
 
-            <!-- Sequential Multi-Item Rows for Worker Receive/Distribution (No required validation, flight no shown) -->
+            <!-- Sequential Multi-Item Rows for Worker Receive/Distribution (Each row has its own editable flight number input) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label class="block text-xs font-semibold text-slate-700">Qabul/tarqatish qatorlari (ketma-ket)</label>
@@ -676,7 +676,7 @@
         amountPlaceholder: "Summa",
         confirmBtn: "Tasdiqlash",
         newFlightTitle: "Yangi reys jo‘natish",
-        flightNumberLabel: "Reys raqami",
+        flightNumberLabel: "Asosiy reys raqami",
         weightKgLabel: "Kilogramm (kg)",
         pricePerKgLabel: "1 kg narxi",
         packingExpenseLabel: "Upakovka / qo‘shimcha rasxod",
@@ -737,7 +737,7 @@
         amountPlaceholder: "Сумма",
         confirmBtn: "Подтвердить",
         newFlightTitle: "Отправить новый рейс",
-        flightNumberLabel: "Номер рейса",
+        flightNumberLabel: "Основной номер рейса",
         weightKgLabel: "Вес (кг)",
         pricePerKgLabel: "Цена за 1 кг",
         packingExpenseLabel: "Упаковка / доп. расход",
@@ -1488,32 +1488,38 @@
       showToast("Kurslar va valyuta saqlandi");
     };
 
-    // --- 8. ADMIN ACTIONS & SEQUENTIAL MULTI-ITEM ROWS (FLIGHT NO PER ROW, NO ITEM NAME) ---
+    // --- 8. ADMIN ACTIONS & SEQUENTIAL MULTI-ITEM ROWS (EDITABLE FLIGHT NO INPUT IN EVERY ADDED ROW) ---
     function getCurrentAdminFlightNo() {
-      return document.getElementById('admin-flight-no')?.value.trim() || 'Reys';
+      return document.getElementById('admin-flight-no')?.value.trim() || '';
     }
 
-    function createAdminFlightRowHtml(index) {
+    function createAdminFlightRowHtml(index, prefetchedFlightNo = '') {
       const sym = currencySymbol();
-      const flightLabel = getCurrentAdminFlightNo();
+      const flightVal = prefetchedFlightNo || getCurrentAdminFlightNo();
       return `
         <div class="admin-flight-row p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-blue-700">#${index + 1} • Reys: <span class="row-flight-tag">${flightLabel}</span></span>
+            <span class="text-[11px] font-bold text-slate-500">#${index + 1} Qator</span>
             ${index > 0 ? `<button type="button" onclick="this.closest('.admin-flight-row').remove(); updateAdminFlightPreview();" class="text-[11px] text-rose-600 font-semibold">O‘chirish</button>` : ''}
           </div>
+          <div>
+            <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Reys raqami</label>
+            <input type="text" data-field="rowFlightNo" value="${flightVal.replace(/"/g, '&quot;')}" data-auto-synced="true" oninput="this.dataset.autoSynced='false'" placeholder="Reys raqami" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-blue-900 outline-none" />
+          </div>
           <div class="grid grid-cols-2 gap-2">
-            <input type="number" step="any" data-field="kg" required oninput="updateAdminFlightPreview()" placeholder="Kilogramm (kg)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
-            <input type="number" step="any" data-field="price" required oninput="updateAdminFlightPreview()" placeholder="1 kg narxi (${sym})" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="number" step="any" data-field="kg" oninput="updateAdminFlightPreview()" placeholder="Kilogramm (kg)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="number" step="any" data-field="price" oninput="updateAdminFlightPreview()" placeholder="1 kg narxi (${sym})" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           </div>
         </div>
       `;
     }
 
     window.syncFlightNoToRows = function() {
-      const flightLabel = getCurrentAdminFlightNo();
-      document.querySelectorAll('#admin-flight-items-container .row-flight-tag').forEach(el => {
-        el.textContent = flightLabel;
+      const flightVal = getCurrentAdminFlightNo();
+      document.querySelectorAll('#admin-flight-items-container [data-field="rowFlightNo"]').forEach(inp => {
+        if (inp.dataset.autoSynced !== 'false') {
+          inp.value = flightVal;
+        }
       });
     };
 
@@ -1533,12 +1539,13 @@
     };
 
     function readAdminFlightRows() {
-      const flightNo = getCurrentAdminFlightNo();
+      const fallbackFlightNo = getCurrentAdminFlightNo();
       const rows = Array.from(document.querySelectorAll('#admin-flight-items-container .admin-flight-row'));
       return rows.map((row, idx) => {
+        const rowFlightNo = row.querySelector('[data-field="rowFlightNo"]')?.value.trim() || fallbackFlightNo;
         const kg = parseFloat(row.querySelector('[data-field="kg"]')?.value) || 0;
         const price = parseFloat(row.querySelector('[data-field="price"]')?.value) || 0;
-        return { flightNo, rowIndex: idx + 1, kg, price, lineTotal: kg * price };
+        return { flightNo: rowFlightNo, rowIndex: idx + 1, kg, price, lineTotal: kg * price };
       }).filter(r => r.kg > 0 || r.price > 0);
     }
 
@@ -1573,12 +1580,13 @@
 
     window.handleAdminSendFlight = async function(e) {
       e.preventDefault();
-      const flightNo = document.getElementById('admin-flight-no').value.trim();
+      const mainFlightNo = document.getElementById('admin-flight-no').value.trim();
       const rows = readAdminFlightRows();
       const packExpense = parseFloat(document.getElementById('admin-flight-pack').value) || 0;
       const totalKg = rows.reduce((s, r) => s + r.kg, 0);
       const itemsSum = rows.reduce((s, r) => s + (r.kg * r.price), 0);
       const total = itemsSum + packExpense;
+      const flightNo = rows[0]?.flightNo || mainFlightNo;
 
       if (!flightNo || totalKg <= 0 || total <= 0) return showToast("Reys raqami va tovar kg/narxini kiriting!");
 
@@ -1602,7 +1610,7 @@
 
       document.getElementById('admin-flight-no').value = '';
       document.getElementById('admin-flight-pack').value = '';
-      document.getElementById('admin-flight-items-container').innerHTML = createAdminFlightRowHtml(0);
+      document.getElementById('admin-flight-items-container').innerHTML = createAdminFlightRowHtml(0, '');
       updateAdminFlightPreview();
       showToast("Reys jo‘natildi (Yo‘lda)!");
     };
@@ -1617,18 +1625,22 @@
       showToast("Rasxod o‘chirildi");
     };
 
-    // --- 9. WORKER ACTIONS & BEZ-KOD INVENTORY OFFSET ---
+    // --- 9. WORKER ACTIONS & BEZ-KOD INVENTORY OFFSET (EDITABLE FLIGHT NO INPUT IN EVERY ADDED ROW) ---
     function getCurrentWorkerFlightNo() {
-      return document.getElementById('worker-rec-flight')?.value.trim() || 'Reys';
+      return document.getElementById('worker-rec-flight')?.value.trim() || '';
     }
 
-    function createWorkerReceiveRowHtml(index) {
-      const flightLabel = getCurrentWorkerFlightNo();
+    function createWorkerReceiveRowHtml(index, prefetchedFlightNo = '') {
+      const flightVal = prefetchedFlightNo || getCurrentWorkerFlightNo();
       return `
         <div class="worker-rec-row p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-emerald-700">#${index + 1} • Reys: <span class="rec-row-flight-tag">${flightLabel}</span></span>
+            <span class="text-[11px] font-bold text-slate-500">#${index + 1} Qator</span>
             ${index > 0 ? `<button type="button" onclick="this.closest('.worker-rec-row').remove(); updateWorkerReceivePreview();" class="text-[11px] text-rose-600 font-semibold">O‘chirish</button>` : ''}
+          </div>
+          <div>
+            <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Reys raqami</label>
+            <input type="text" data-field="rowFlightNo" value="${flightVal.replace(/"/g, '&quot;')}" data-auto-synced="true" oninput="this.dataset.autoSynced='false'" placeholder="Reys raqami" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-emerald-900 outline-none" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <input type="number" step="any" data-field="acceptedKg" oninput="updateWorkerReceivePreview()" placeholder="Qabul qilingan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
@@ -1639,9 +1651,11 @@
     }
 
     window.syncWorkerFlightNoToRows = function() {
-      const flightLabel = getCurrentWorkerFlightNo();
-      document.querySelectorAll('#worker-receive-rows-container .rec-row-flight-tag').forEach(el => {
-        el.textContent = flightLabel;
+      const flightVal = getCurrentWorkerFlightNo();
+      document.querySelectorAll('#worker-receive-rows-container [data-field="rowFlightNo"]').forEach(inp => {
+        if (inp.dataset.autoSynced !== 'false') {
+          inp.value = flightVal;
+        }
       });
     };
 
@@ -1661,10 +1675,10 @@
     };
 
     function readWorkerReceiveRows() {
-      const flightNo = getCurrentWorkerFlightNo();
+      const fallbackFlightNo = getCurrentWorkerFlightNo();
       const rows = Array.from(document.querySelectorAll('#worker-receive-rows-container .worker-rec-row'));
       return rows.map((row, idx) => ({
-        flightNo,
+        flightNo: row.querySelector('[data-field="rowFlightNo"]')?.value.trim() || fallbackFlightNo,
         rowIndex: idx + 1,
         acceptedKg: parseFloat(row.querySelector('[data-field="acceptedKg"]')?.value) || 0,
         distributedKg: parseFloat(row.querySelector('[data-field="distributedKg"]')?.value) || 0
@@ -1738,12 +1752,13 @@
     window.handleWorkerReceiveSubmit = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
-      const flightNo = document.getElementById('worker-rec-flight').value.trim();
+      const mainFlightNo = document.getElementById('worker-rec-flight').value.trim();
       const rows = readWorkerReceiveRows();
       const acceptedKg = rows.reduce((s, r) => s + r.acceptedKg, 0);
       const distributedKg = rows.reduce((s, r) => s + r.distributedKg, 0);
       const bezKodKg = parseFloat(document.getElementById('worker-rec-bezkod').value) || 0;
       const totalSum = parseFloat(document.getElementById('worker-rec-total-input').value) || 0;
+      const flightNo = rows[0]?.flightNo || mainFlightNo;
       if (!flightNo) return showToast("Reys raqamini kiriting!");
 
       const liveStock = getWorkerStats(currentUser.id).liveBezKodStockKg;
@@ -1764,7 +1779,7 @@
       document.getElementById('worker-rec-flight').value = '';
       document.getElementById('worker-rec-bezkod').value = '';
       document.getElementById('worker-rec-total-input').value = '';
-      document.getElementById('worker-receive-rows-container').innerHTML = createWorkerReceiveRowHtml(0);
+      document.getElementById('worker-receive-rows-container').innerHTML = createWorkerReceiveRowHtml(0, '');
       updateWorkerReceivePreview();
       showToast("Reys qabul qilindi va saqlandi!");
     };
