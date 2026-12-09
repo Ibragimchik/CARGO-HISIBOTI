@@ -167,7 +167,6 @@
     <!-- SCREEN 2: ADMIN PANEL (XITOY OMBORI / HISOB-KITOB)         -->
     <!-- ========================================================= -->
     <main id="admin-screen" class="hidden flex-1 p-4 space-y-4">
-      <!-- TAB 1: DASHBOARD -->
       <section id="admin-tab-dashboard" class="space-y-4">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900 truncate" data-i18n="adminDashTitle">Dashboard (Xitoy ombori)</h2>
@@ -184,7 +183,6 @@
           </div>
         </div>
 
-        <!-- Date Range & Period Settlement Bar -->
         <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-600 flex items-center gap-1">
@@ -209,7 +207,6 @@
           <div id="period-checkpoints-bar" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
         </div>
 
-        <!-- Main Dashboard Cards -->
         <div class="grid grid-cols-2 gap-3">
           <div onclick="openAdminBreakdownModal('kg')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 hover:border-blue-300 shadow-xs cursor-pointer active:scale-[0.99] transition-all">
             <div class="flex items-center justify-between mb-1">
@@ -248,7 +245,6 @@
           </div>
         </div>
 
-        <!-- Dedicated China Warehouse & Logistics Boxes (3rd Sheet Summary) -->
         <div class="bg-gradient-to-br from-blue-950 to-slate-900 text-white p-4 rounded-2xl shadow-md space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -290,7 +286,6 @@
         </div>
       </section>
 
-      <!-- TAB 2: SEND FLIGHT & EXPENSES -->
       <section id="admin-tab-send" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
           <div class="flex items-center justify-between">
@@ -346,7 +341,6 @@
         </div>
       </section>
 
-      <!-- TAB 3: THIRD SHEET — XITOY LOGISTIKA (SINGLE-ROW REYS CALCULATION) -->
       <section id="admin-tab-china-sheet" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
@@ -384,7 +378,6 @@
               </div>
             </div>
 
-            <!-- Live Single-Row Formula Preview -->
             <div class="p-3 rounded-2xl bg-slate-900 text-white grid grid-cols-2 gap-2 text-xs">
               <div>
                 <span class="text-[10px] text-slate-400 block">6. Jami summa (kg × sotilgan + upakovka)</span>
@@ -402,7 +395,6 @@
           </form>
         </div>
 
-        <!-- Single-Row Table / Cards for China Logistics -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-900">Kiritilgan reyslar jadvali</h3>
@@ -416,15 +408,16 @@
     </main>
 
     <!-- ========================================================= -->
-    <!-- SCREEN 3: WORKER PANEL (QIRG'IZISTON FILIALI)             -->
+    <!-- SCREEN 3: WORKER / MANAGER PANEL (QIRG'IZISTON FILIALI)     -->
     <!-- ========================================================= -->
     <main id="worker-screen" class="hidden flex-1 p-4 space-y-4">
+      <!-- TAB 1: DASHBOARD (1-BET: Men olgan pul, Akam olgan pul, Qorasuv hisoboti/qarzi) -->
       <section id="worker-tab-dashboard" class="space-y-4">
         <div class="flex items-center justify-between">
           <div>
             <div class="flex items-center gap-2">
               <h2 class="text-lg font-bold text-slate-900" id="worker-dash-name">Ishchi hisoboti</h2>
-              <span id="worker-partner-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">SHERIK 50%</span>
+              <span id="worker-partner-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">MENEJER / SHERIK 50%</span>
             </div>
             <p class="text-xs text-slate-500" data-i18n="kyrgyzBranch">Qirg‘iziston filiali</p>
           </div>
@@ -452,38 +445,64 @@
               <p class="text-slate-400 text-[11px]" data-i18n="totalIncomeShort">Jami tushum</p>
               <p id="worker-stat-income" class="font-bold text-emerald-400 mt-0.5">0</p>
             </div>
-            <div onclick="openWorkerSectionHistory('expenses')" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
-              <p class="text-slate-400 text-[11px]" data-i18n="totalExpenseShort">Rasxodlar</p>
-              <p id="worker-stat-expenses" class="font-bold text-rose-400 mt-0.5">0</p>
+            <div onclick="openWorkerSectionHistory('men')" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
+              <p class="text-slate-400 text-[11px]">Men olgan pul</p>
+              <p id="worker-stat-men-pul" class="font-bold text-amber-300 mt-0.5">0</p>
             </div>
-            <div onclick="openWorkerSectionHistory('handovers')" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
-              <p class="text-slate-400 text-[11px]" data-i18n="handedToBossShort">Xo‘jayinga</p>
-              <p id="worker-stat-handed" class="font-bold text-blue-400 mt-0.5">0</p>
+            <div onclick="openWorkerSectionHistory('akam')" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
+              <p class="text-slate-400 text-[11px]">Akam olgan pul</p>
+              <p id="worker-stat-akam-pul" class="font-bold text-sky-300 mt-0.5">0</p>
             </div>
           </div>
-          <!-- Partner 50% Profit Share Row (shown when user is partner) -->
           <div id="worker-partner-profit-box" class="hidden pt-2 border-t border-white/10 flex items-center justify-between text-xs">
             <span class="text-purple-300 font-medium">Sheriklik foyda ulushi (50%):</span>
             <b id="worker-stat-partner-share" class="text-sm font-extrabold text-purple-300">0 so‘m</b>
           </div>
         </div>
 
+        <!-- 1-BETDAGI 2 TA KATEGORIYA: MEN OLGAN PUL & AKAM OLGAN PUL -->
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="otherExpense">Otdelniy rasxod</h3>
-          <form onsubmit="handleWorkerExpense(event)" class="flex items-center gap-2">
-            <input type="text" id="worker-exp-note" required data-i18n-placeholder="expenseNotePlaceholder" placeholder="Labo / Izoh" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <input type="number" step="any" id="worker-exp-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-24 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700">Men olgan pul</h3>
+          <form onsubmit="handleMenOlganPul(event)" class="flex items-center gap-2">
+            <input type="text" id="men-pul-note" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+            <input type="number" step="any" id="men-pul-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
           </form>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600" data-i18n="handedToBossTitle">Xo‘jayinga topshirilgan pul</h3>
-          <form onsubmit="handleWorkerHandover(event)" class="flex items-center gap-2">
-            <input type="text" id="worker-handover-note" data-i18n-placeholder="handoverNotePlaceholder" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <input type="number" step="any" id="worker-handover-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700">Akam olgan pul</h3>
+          <form onsubmit="handleAkamOlganPul(event)" class="flex items-center gap-2">
+            <input type="text" id="akam-pul-note" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+            <input type="number" step="any" id="akam-pul-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
             <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
           </form>
+        </div>
+
+        <!-- QORASUV BILAN HISOBOT / QORASUV QARZI (DASHBOARDDA) -->
+        <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="scale" class="w-4 h-4 text-indigo-600"></i>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">Qorasuv bilan hisobot / Qarz</h3>
+            </div>
+            <span id="qorasuv-debt-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0 so‘m</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+            <div>
+              <span class="text-[10px] text-slate-500 block">Qorasuv kg</span>
+              <b id="qorasuv-dash-kg" class="text-slate-900">0 kg</b>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-500 block">To‘lashi kerak</span>
+              <b id="qorasuv-dash-due" class="text-slate-900">0 so‘m</b>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-500 block">Qorasuvdan olingan</span>
+              <b id="qorasuv-dash-paid" class="text-emerald-700">0 so‘m</b>
+            </div>
+          </div>
+          <div id="qorasuv-flight-breakdown" class="space-y-1 text-[11px] text-slate-600"></div>
         </div>
 
         <!-- Clickable Worker Weight Cards -->
@@ -507,41 +526,61 @@
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900" data-i18n="expenseAndHandoverHistory">Rasxod va topshirilgan pullar istoriyasi</h3>
+          <h3 class="text-sm font-bold text-slate-900">Men olgan / Akam olgan pullar istoriyasi</h3>
           <div id="worker-dash-history" class="space-y-2">
             <p class="text-xs text-slate-400 text-center py-3" data-i18n="noDataYet">Hozircha ma’lumot kiritilmagan</p>
           </div>
         </div>
       </section>
 
+      <!-- TAB 2: RECEIVE, MULTI-FLIGHT AGGREGATION, QORASUV, EXPENSE & HANDOVER -->
       <section id="worker-tab-receive" class="hidden space-y-4">
+        <!-- Expandable China Flights List (Yo'lda / Qabul qilindi) -->
         <div class="bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200/70 space-y-2">
-          <div class="flex items-center justify-between">
+          <button type="button" onclick="toggleIncomingFlightsList()" class="w-full flex items-center justify-between text-left">
             <h3 class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
               <i data-lucide="plane-landing" class="w-4 h-4 text-blue-600"></i>
               <span data-i18n="incomingFlightsTitle">Xitoydan yuborilgan reyslar</span>
+              <span id="worker-flights-count-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-blue-200/70 text-blue-900 font-extrabold">0</span>
             </h3>
-          </div>
-          <div id="worker-incoming-flights" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            <p class="text-xs text-blue-700/70" data-i18n="noIncomingFlights">Yangi reyslar yo‘q</p>
+            <span id="worker-flights-toggle-label" class="text-[11px] font-bold text-blue-700">Ochish ↓</span>
+          </button>
+
+          <div id="worker-incoming-flights-panel" class="hidden space-y-1.5 pt-1">
+            <div id="worker-incoming-flights" class="space-y-1.5">
+              <p class="text-xs text-blue-700/70" data-i18n="noIncomingFlights">Yangi reyslar yo‘q</p>
+            </div>
           </div>
         </div>
 
+        <!-- 2-BETGA KO'CHIRILGAN: OTDELNIY RASXOD & XO'JAYINGA TOPSHIRILGAN PUL -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="otherExpense">Otdelniy rasxod</h3>
+          <form onsubmit="handleWorkerExpense(event)" class="flex items-center gap-2">
+            <input type="text" id="worker-exp-note" required data-i18n-placeholder="expenseNotePlaceholder" placeholder="Labo / Izoh" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+            <input type="number" step="any" id="worker-exp-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-24 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+          </form>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600" data-i18n="handedToBossTitle">Xo‘jayinga topshirilgan pul</h3>
+          <form onsubmit="handleWorkerHandover(event)" class="flex items-center gap-2">
+            <input type="text" id="worker-handover-note" data-i18n-placeholder="handoverNotePlaceholder" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+            <input type="number" step="any" id="worker-handover-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+          </form>
+        </div>
+
+        <!-- REYSNI QABUL QILISH, JAMLAB TARQATISH & QORASUV HISOB-KITOBI -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
           <h3 class="text-sm font-bold text-slate-900" data-i18n="receiveAndDistributeTitle">Reysni qabul qilish va tarqatish</h3>
           <form onsubmit="handleWorkerReceiveSubmit(event)" class="space-y-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="flightNumberLabel">Asosiy reys raqami (tanlang yoki yozing)</label>
-              <select id="worker-rec-flight-select" onchange="onWorkerFlightSelectChange(this.value)" class="w-full mb-1.5 px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/60 text-xs font-bold text-blue-900 outline-none">
-                <option value="">-- Reys raqamini tanlash --</option>
-              </select>
-              <input type="text" id="worker-rec-flight" required oninput="syncWorkerFlightNoToRows(); updateWorkerReceivePreview();" placeholder="Reys raqami..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
-              <p id="worker-flight-quota-banner" class="text-[11px] font-semibold text-blue-700 mt-1 hidden"></p>
-            </div>
 
+            <!-- Multiple flight rows (no manual flight text box at top; select flight per row) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold text-slate-700">Qabul/tarqatish qatorlari (ketma-ket)</label>
+                <label class="block text-xs font-semibold text-slate-700">Reys qatorlari (bir nechta reysni jamlab olish)</label>
                 <button type="button" onclick="addWorkerReceiveRow()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Qator qo‘shish</span>
@@ -552,11 +591,57 @@
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Qabul qilingan yuk (kg)</label>
+                <input type="number" step="any" id="worker-rec-accepted-total" oninput="updateWorkerReceivePreview()" placeholder="Avto yoki qo‘lda kg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tarqatilgan yuk (kg)</label>
+                <input type="number" step="any" id="worker-rec-distributed-total" oninput="updateWorkerReceivePreview()" placeholder="Jamlab tarqatilgan kg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-bold text-emerald-700" />
+              </div>
+            </div>
+
+            <!-- Bishkek Payment, Cargo Expense & Qorasuv Given Kg -->
+            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2.5">
+              <p class="text-xs font-bold text-indigo-950">Bishkek to‘lovi, Rasxod va Qorasuv (kg)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Bishkekka to‘langan pul (so‘m)</label>
+                  <input type="number" step="any" id="worker-bishkek-paid" oninput="updateWorkerReceivePreview()" placeholder="Masalan: 80000" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Shu yuk rasxodi (so‘m)</label>
+                  <input type="number" step="any" id="worker-cargo-expense" oninput="updateWorkerReceivePreview()" placeholder="Masalan: 10000" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-indigo-900 mb-0.5">Qorasuvga berilgan tovar (kg)</label>
+                  <input type="number" step="any" id="worker-qorasuv-kg" oninput="updateWorkerReceivePreview()" placeholder="Masalan: 400" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold text-indigo-900 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-emerald-900 mb-0.5">Qorasuvdan olingan pul (so‘m)</label>
+                  <input type="number" step="any" id="worker-qorasuv-paid" oninput="updateWorkerReceivePreview()" placeholder="Olingan summa" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-emerald-900 outline-none" />
+                </div>
+              </div>
+              <div class="bg-white/90 px-3 py-2 rounded-xl border border-indigo-200/70 text-[11px] space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Jami xarajat / 1 kg narxi:</span>
+                  <b id="qorasuv-per-kg-preview" class="text-indigo-950">0 so‘m / 0 so‘m/kg</b>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Qorasuv to‘lashi kerak:</span>
+                  <b id="qorasuv-due-preview" class="text-blue-700">0 so‘m</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="bezKodKgLabel">Bez kod zaxira qo‘shish (kg)</label>
                 <input type="number" step="any" id="worker-rec-bezkod" oninput="updateWorkerReceivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="totalSumSomLabel">Jami summa (so‘m)</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="totalSumSomLabel">Jami tushum (so‘m)</label>
                 <input type="number" step="any" id="worker-rec-total-input" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-bold text-emerald-700" />
               </div>
             </div>
@@ -701,18 +786,18 @@
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <p class="text-xs text-slate-500" data-i18n="manageWorkersDesc">Ishchilar o‘z telefonidan shu raqam va kodni terib kirishadi. Sherik ishchi foydaning 50% ini oladi:</p>
+        <p class="text-xs text-slate-500" data-i18n="manageWorkersDesc">Ishchilar o‘z telefonidan shu raqam va kodni terib kirishadi. Sherik / Menejer foydaning 50% ini oladi:</p>
 
         <form onsubmit="handleAddWorker(event)" class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
           <p class="text-xs font-bold text-slate-700">Yangi ishchi qo‘shish</p>
           <div class="grid grid-cols-2 gap-2">
-            <input type="text" id="new-worker-name" required placeholder="Ism (masalan: ABDULLOH)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="text" id="new-worker-name" required placeholder="Ism (masalan: OHUNJON)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
             <input type="tel" id="new-worker-phone" required placeholder="+996..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           </div>
           <input type="text" id="new-worker-code" required placeholder="Ishchi kirish kodi (parol)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           <label class="flex items-center gap-2 pt-1 text-xs font-semibold text-purple-900 cursor-pointer">
             <input type="checkbox" id="new-worker-is-partner" class="rounded border-slate-300 text-purple-600 focus:ring-purple-500" />
-            <span>Sherik ishchi (foydaning 50% ulushi)</span>
+            <span>Sherik / Menejer (foydaning 50% ulushi)</span>
           </label>
           <button type="submit" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
             Ishchini qo‘shish
@@ -901,20 +986,24 @@
     let currentUser = null;
     let currentTab = 'tab1';
     let pollTimer = null;
+    let incomingFlightsExpanded = false;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v9';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v9';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v9';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v10';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v10';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v10';
 
     let state = {
       users: [...DEFAULT_USERS],
       rates: { cny: 7.2, kgs: 87.5, baseCurrency: 'USD' },
       adminFlights: [],
       adminExpenses: [],
-      chinaLogisticsRows: [], // 3rd sheet: single-row flight logistics calculations
+      chinaLogisticsRows: [],
       workerRecords: [],
       workerExpenses: [],
       workerHandovers: [],
+      workerMenPul: [],
+      workerAkamPul: [],
+      qorasuvTransfers: [],
       periodCheckpoints: []
     };
 
@@ -1003,8 +1092,8 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
-          || localStorage.getItem('kargo_hisobot_local_state_v8')
-          || localStorage.getItem('kargo_hisobot_local_state_v7');
+          || localStorage.getItem('kargo_hisobot_local_state_v9')
+          || localStorage.getItem('kargo_hisobot_local_state_v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -1013,6 +1102,9 @@
             users: (Array.isArray(parsed.users) && parsed.users.length) ? parsed.users : [...DEFAULT_USERS],
             rates: { cny: 7.2, kgs: 87.5, baseCurrency: 'USD', ...(parsed.rates || {}) },
             chinaLogisticsRows: Array.isArray(parsed.chinaLogisticsRows) ? parsed.chinaLogisticsRows : [],
+            workerMenPul: Array.isArray(parsed.workerMenPul) ? parsed.workerMenPul : [],
+            workerAkamPul: Array.isArray(parsed.workerAkamPul) ? parsed.workerAkamPul : [],
+            qorasuvTransfers: Array.isArray(parsed.qorasuvTransfers) ? parsed.qorasuvTransfers : [],
             periodCheckpoints: Array.isArray(parsed.periodCheckpoints) ? parsed.periodCheckpoints : []
           };
         }
@@ -1154,6 +1246,15 @@
         }
         if (Array.isArray(r.chinaLogisticsRows) && r.chinaLogisticsRows.length > 0) {
           state.chinaLogisticsRows = r.chinaLogisticsRows;
+        }
+        if (Array.isArray(r.workerMenPul) && r.workerMenPul.length > 0) {
+          state.workerMenPul = r.workerMenPul;
+        }
+        if (Array.isArray(r.workerAkamPul) && r.workerAkamPul.length > 0) {
+          state.workerAkamPul = r.workerAkamPul;
+        }
+        if (Array.isArray(r.qorasuvTransfers) && r.qorasuvTransfers.length > 0) {
+          state.qorasuvTransfers = r.qorasuvTransfers;
         }
       }
 
@@ -1330,8 +1431,13 @@
         }).catch(() => showToast("Serverga yozilmadi!"));
       } else if (colName === 'workerRecords') {
         state.workerRecords.unshift(payload);
+        const recFlightSet = new Set(
+          (Array.isArray(payload.items) && payload.items.length ? payload.items.map(i => i.flightNo) : [payload.flightNo])
+            .map(fn => String(fn || '').trim().toLowerCase())
+            .filter(Boolean)
+        );
         state.adminFlights.forEach(f => {
-          if (String(f.flightNo || '').trim().toLowerCase() === String(payload.flightNo || '').trim().toLowerCase()) {
+          if (recFlightSet.has(String(f.flightNo || '').trim().toLowerCase())) {
             f.status = 'received';
           }
         });
@@ -1396,7 +1502,10 @@
           rates: {
             ...state.rates,
             periodCheckpoints: state.periodCheckpoints,
-            chinaLogisticsRows: state.chinaLogisticsRows
+            chinaLogisticsRows: state.chinaLogisticsRows,
+            workerMenPul: state.workerMenPul,
+            workerAkamPul: state.workerAkamPul,
+            qorasuvTransfers: state.qorasuvTransfers
           },
           updated_at: Date.now()
         })
@@ -1610,7 +1719,7 @@
         document.getElementById('worker-tab-receive').classList.toggle('hidden', tab !== 'tab2');
         if (tab === 'tab2') {
           ensureWorkerReceiveRowsInit();
-          populateWorkerFlightDropdown();
+          refreshWorkerFlightSelects();
         }
       }
     };
@@ -1782,12 +1891,8 @@
       const buy = Number(buyPrice) || 0;
       const sell = Number(sellPrice) || 0;
       const pack = Number(packing) || 0;
-
-      // Jami summa (ishchilar / boshqa odam to'laydigan summa): kg * sotilgan narx + upakovka
       const totalSum = (w * sell) + pack;
-      // Tannarx (logistikaga olingan narxga ko'paytirilgan summa): kg * olingan narx
       const costSum = w * buy;
-      // Foyda: jami summadan (kg * olingan narx) minus qilinadi
       const profit = totalSum - costSum;
       return { kg: w, buyPrice: buy, sellPrice: sell, packing: pack, totalSum, costSum, profit };
     }
@@ -1863,9 +1968,20 @@
       const flight = state.adminFlights.find(f => String(f.flightNo || '').trim().toLowerCase() === clean);
       if (!flight) return null;
       const sentKg = Number(flight.kg) || 0;
-      const takenKg = state.workerRecords
-        .filter(wr => String(wr.flightNo || '').trim().toLowerCase() === clean)
-        .reduce((s, wr) => s + (Number(wr.acceptedKg) || 0), 0);
+
+      let takenKg = 0;
+      state.workerRecords.forEach(wr => {
+        if (Array.isArray(wr.items) && wr.items.length > 0) {
+          wr.items.forEach(it => {
+            if (String(it.flightNo || wr.flightNo || '').trim().toLowerCase() === clean) {
+              takenKg += Number(it.acceptedKg) || 0;
+            }
+          });
+        } else if (String(wr.flightNo || '').trim().toLowerCase() === clean) {
+          takenKg += Number(wr.acceptedKg) || 0;
+        }
+      });
+
       return {
         flight,
         sentKg,
@@ -1874,68 +1990,104 @@
       };
     }
 
-    // --- 9. WORKER ACTIONS, FLIGHT QUOTA & BEZ-KOD INVENTORY OFFSET ---
-    function getCurrentWorkerFlightNo() {
-      return document.getElementById('worker-rec-flight')?.value.trim() || '';
-    }
+    // --- 9. WORKER / MANAGER ACTIONS (1-BET PUL KATEGORIYALARI, 2-BET MULTI-FLIGHT & QORASUV) ---
+    window.handleMenOlganPul = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const note = document.getElementById('men-pul-note').value.trim() || "Men olgan pul";
+      const amount = parseFloat(document.getElementById('men-pul-amount').value) || 0;
+      if (amount <= 0) return;
 
-    function populateWorkerFlightDropdown() {
-      const sel = document.getElementById('worker-rec-flight-select');
-      if (!sel) return;
-      const curVal = document.getElementById('worker-rec-flight')?.value.trim() || '';
-      const opts = ['<option value="">-- Reys raqamini tanlash --</option>'];
-      state.adminFlights.forEach(f => {
-        const info = getFlightRemainingKg(f.flightNo);
-        const remText = info ? ` (Qolgan: ${fmtNum(info.remainingKg)} kg / ${fmtNum(f.kg)} kg)` : ` (${fmtNum(f.kg)} kg)`;
-        const selected = f.flightNo === curVal ? 'selected' : '';
-        opts.push(`<option value="${f.flightNo.replace(/"/g, '&quot;')}" ${selected}>${f.flightNo}${remText}</option>`);
+      state.workerMenPul.unshift({
+        id: generateId('men'),
+        workerId: currentUser.id,
+        note,
+        amount,
+        createdAt: Date.now()
       });
-      sel.innerHTML = opts.join('');
-    }
-
-    window.onWorkerFlightSelectChange = function(val) {
-      if (!val) return;
-      document.getElementById('worker-rec-flight').value = val;
-      syncWorkerFlightNoToRows();
-      updateWorkerReceivePreview();
+      await saveSettings();
+      document.getElementById('men-pul-note').value = '';
+      document.getElementById('men-pul-amount').value = '';
+      showToast("Men olgan pul saqlandi");
     };
 
+    window.handleAkamOlganPul = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const note = document.getElementById('akam-pul-note').value.trim() || "Akam olgan pul";
+      const amount = parseFloat(document.getElementById('akam-pul-amount').value) || 0;
+      if (amount <= 0) return;
+
+      state.workerAkamPul.unshift({
+        id: generateId('akam'),
+        workerId: currentUser.id,
+        note,
+        amount,
+        createdAt: Date.now()
+      });
+      await saveSettings();
+      document.getElementById('akam-pul-note').value = '';
+      document.getElementById('akam-pul-amount').value = '';
+      showToast("Akam olgan pul saqlandi");
+    };
+
+    window.toggleIncomingFlightsList = function() {
+      incomingFlightsExpanded = !incomingFlightsExpanded;
+      const panel = document.getElementById('worker-incoming-flights-panel');
+      const lbl = document.getElementById('worker-flights-toggle-label');
+      if (panel) panel.classList.toggle('hidden', !incomingFlightsExpanded);
+      if (lbl) lbl.textContent = incomingFlightsExpanded ? "Yopish ↑" : "Ochish ↓";
+    };
+
+    function buildFlightSelectOptionsHtml(selectedVal = '') {
+      const opts = ['<option value="">-- Reys raqamini tanlang --</option>'];
+      state.adminFlights.forEach(f => {
+        const info = getFlightRemainingKg(f.flightNo);
+        const remText = info ? ` (Qolgan: ${fmtNum(info.remainingKg)} / ${fmtNum(f.kg)} kg)` : ` (${fmtNum(f.kg)} kg)`;
+        const statusText = f.status === 'received' ? ' • Qabul qilindi' : ' • Yo‘lda';
+        const sel = f.flightNo === selectedVal ? 'selected' : '';
+        opts.push(`<option value="${f.flightNo.replace(/"/g, '&quot;')}" ${sel}>${f.flightNo}${remText}${statusText}</option>`);
+      });
+      return opts.join('');
+    }
+
+    function refreshWorkerFlightSelects() {
+      document.querySelectorAll('#worker-receive-rows-container [data-field="rowFlightSelect"]').forEach(sel => {
+        const cur = sel.value;
+        sel.innerHTML = buildFlightSelectOptionsHtml(cur);
+      });
+    }
+
     function createWorkerReceiveRowHtml(index, prefetchedFlightNo = '') {
-      const flightVal = prefetchedFlightNo || getCurrentWorkerFlightNo();
+      const optsHtml = buildFlightSelectOptionsHtml(prefetchedFlightNo);
       return `
         <div class="worker-rec-row p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-500">#${index + 1} Qator</span>
+            <span class="text-[11px] font-bold text-slate-500">#${index + 1} Reys qatori</span>
             ${index > 0 ? `<button type="button" onclick="this.closest('.worker-rec-row').remove(); updateWorkerReceivePreview();" class="text-[11px] text-rose-600 font-semibold">O‘chirish</button>` : ''}
           </div>
           <div>
-            <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Reys raqami</label>
-            <input type="text" data-field="rowFlightNo" value="${flightVal.replace(/"/g, '&quot;')}" data-auto-synced="true" oninput="this.dataset.autoSynced='false'; updateWorkerReceivePreview();" placeholder="Reys raqami" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-emerald-900 outline-none" />
+            <label class="block text-[10px] font-semibold text-blue-900 mb-0.5">Reys raqamini tanlash</label>
+            <select data-field="rowFlightSelect" onchange="updateWorkerReceivePreview()" class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-blue-950 outline-none">
+              ${optsHtml}
+            </select>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <input type="number" step="any" data-field="acceptedKg" oninput="updateWorkerReceivePreview()" placeholder="Qabul qilingan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
-            <input type="number" step="any" data-field="distributedKg" oninput="updateWorkerReceivePreview()" placeholder="Tarqatilgan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="number" step="any" data-field="acceptedKg" oninput="updateWorkerReceivePreview()" placeholder="Shu reysdan qabul kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <input type="number" step="any" data-field="distributedKg" oninput="updateWorkerReceivePreview()" placeholder="Shu reysdan tarqatilgan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           </div>
         </div>
       `;
     }
-
-    window.syncWorkerFlightNoToRows = function() {
-      const flightVal = getCurrentWorkerFlightNo();
-      document.querySelectorAll('#worker-receive-rows-container [data-field="rowFlightNo"]').forEach(inp => {
-        if (inp.dataset.autoSynced !== 'false') {
-          inp.value = flightVal;
-        }
-      });
-    };
 
     function ensureWorkerReceiveRowsInit() {
       const container = document.getElementById('worker-receive-rows-container');
       if (container && container.children.length === 0) {
         container.innerHTML = createWorkerReceiveRowHtml(0);
         updateWorkerReceivePreview();
+      } else {
+        refreshWorkerFlightSelects();
       }
-      populateWorkerFlightDropdown();
     }
 
     window.addWorkerReceiveRow = function() {
@@ -1946,14 +2098,48 @@
     };
 
     function readWorkerReceiveRows() {
-      const fallbackFlightNo = getCurrentWorkerFlightNo();
       const rows = Array.from(document.querySelectorAll('#worker-receive-rows-container .worker-rec-row'));
       return rows.map((row, idx) => ({
-        flightNo: row.querySelector('[data-field="rowFlightNo"]')?.value.trim() || fallbackFlightNo,
+        flightNo: row.querySelector('[data-field="rowFlightSelect"]')?.value.trim() || '',
         rowIndex: idx + 1,
         acceptedKg: parseFloat(row.querySelector('[data-field="acceptedKg"]')?.value) || 0,
         distributedKg: parseFloat(row.querySelector('[data-field="distributedKg"]')?.value) || 0
       }));
+    }
+
+    function calcQorasuvBatch(totalKg, bishkekPaid, cargoExpense, qorasuvKg, qorasuvPaid) {
+      const kg = Number(totalKg) || 0;
+      const bishkek = Number(bishkekPaid) || 0;
+      const exp = Number(cargoExpense) || 0;
+      const qKg = Number(qorasuvKg) || 0;
+      const qPaid = Number(qorasuvPaid) || 0;
+
+      const totalBatchCost = bishkek + exp;
+      const perKgCost = kg > 0 ? (totalBatchCost / kg) : 0;
+      const qorasuvDue = qKg * perKgCost;
+      const qorasuvDebt = qorasuvDue - qPaid;
+      return { kg, bishkek, exp, qKg, qPaid, totalBatchCost, perKgCost, qorasuvDue, qorasuvDebt };
+    }
+
+    function getQorasuvSummaryForWorker(workerId) {
+      const list = (state.qorasuvTransfers || []).filter(q => (!workerId || q.workerId === workerId) && isWithinDateFilter(q.createdAt));
+      const totalKg = list.reduce((s, x) => s + (Number(x.qorasuvKg) || 0), 0);
+      const totalDue = list.reduce((s, x) => s + (Number(x.qorasuvDue) || 0), 0);
+      const totalPaid = list.reduce((s, x) => s + (Number(x.qorasuvPaid) || 0), 0);
+      const netDebt = totalDue - totalPaid;
+
+      const byFlight = {};
+      list.forEach(x => {
+        const flightsLabel = Array.isArray(x.flights) && x.flights.length ? x.flights.join(', ') : (x.flightNo || 'Reys');
+        if (!byFlight[flightsLabel]) {
+          byFlight[flightsLabel] = { label: flightsLabel, kg: 0, due: 0, paid: 0 };
+        }
+        byFlight[flightsLabel].kg += Number(x.qorasuvKg) || 0;
+        byFlight[flightsLabel].due += Number(x.qorasuvDue) || 0;
+        byFlight[flightsLabel].paid += Number(x.qorasuvPaid) || 0;
+      });
+
+      return { list, totalKg, totalDue, totalPaid, netDebt, byFlightList: Object.values(byFlight) };
     }
 
     function getWorkerStats(workerId) {
@@ -1964,6 +2150,8 @@
       const recs = allRecsForWorker.filter(r => isWithinDateFilter(r.createdAt));
       const exps = state.workerExpenses.filter(r => r.workerId === workerId && isWithinDateFilter(r.createdAt));
       const hands = state.workerHandovers.filter(r => r.workerId === workerId && isWithinDateFilter(r.createdAt));
+      const menList = (state.workerMenPul || []).filter(r => r.workerId === workerId && isWithinDateFilter(r.createdAt));
+      const akamList = (state.workerAkamPul || []).filter(r => r.workerId === workerId && isWithinDateFilter(r.createdAt));
 
       const acceptedKg = recs.reduce((s, r) => s + (Number(r.acceptedKg) || 0), 0);
       const distributedKg = recs.reduce((s, r) => s + (Number(r.distributedKg) || 0), 0);
@@ -1979,31 +2167,35 @@
       const totalIncome = recs.reduce((s, r) => s + (Number(r.totalSum) || 0), 0);
       const totalExpenses = exps.reduce((s, r) => s + (Number(r.amount) || 0), 0);
       const totalHanded = hands.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const menPulSum = menList.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const akamPulSum = akamList.reduce((s, r) => s + (Number(r.amount) || 0), 0);
 
-      // Net profit generated on this worker's distributed goods
       const netWorkerProfitKgs = Math.max(0, totalIncome - totalExpenses);
       const partnerShareKgs = isPartner ? netWorkerProfitKgs * 0.5 : 0;
       const bossShareKgs = isPartner ? netWorkerProfitKgs * 0.5 : netWorkerProfitKgs;
 
-      const debt = totalIncome - totalExpenses - totalHanded;
+      const debt = totalIncome - totalExpenses - totalHanded - menPulSum - akamPulSum;
 
       return {
         isPartner,
-        recs, exps, hands,
+        recs, exps, hands, menList, akamList,
         acceptedKg, distributedKg,
         bezKodKg: bezKodBalanceKg,
         bezKodAddedKg, bezKodDeductedKg, liveBezKodStockKg,
         trashKg, totalIncome, totalExpenses, totalHanded,
+        menPulSum, akamPulSum,
         netWorkerProfitKgs, partnerShareKgs, bossShareKgs,
         debt
       };
     }
 
-    function computeReceiveBreakdown(rows, bezKodInputKg, liveStockKg) {
-      const acceptedKg = rows.reduce((s, r) => s + (Number(r.acceptedKg) || 0), 0);
-      const distributedKg = rows.reduce((s, r) => s + (Number(r.distributedKg) || 0), 0);
+    function computeReceiveBreakdown(rows, manualAcceptedKg, manualDistributedKg, bezKodInputKg, liveStockKg) {
+      const rowsAcceptedKg = rows.reduce((s, r) => s + (Number(r.acceptedKg) || 0), 0);
+      const rowsDistributedKg = rows.reduce((s, r) => s + (Number(r.distributedKg) || 0), 0);
 
-      // 1) Check flight-level overage across rows (e.g. flight sent 700kg, workers enter 400kg + 400kg = 800kg -> 100kg overage)
+      const acceptedKg = manualAcceptedKg > 0 ? manualAcceptedKg : rowsAcceptedKg;
+      const distributedKg = manualDistributedKg > 0 ? manualDistributedKg : rowsDistributedKg;
+
       const byFlight = {};
       rows.forEach(r => {
         const key = String(r.flightNo || '').trim().toLowerCase();
@@ -2012,24 +2204,17 @@
       });
 
       let flightOverageKg = 0;
-      const flightQuotaMessages = [];
       Object.entries(byFlight).forEach(([key, rowAccKg]) => {
         const info = getFlightRemainingKg(key);
         if (info) {
           const leftAfterThis = info.remainingKg - rowAccKg;
-          flightQuotaMessages.push(
-            `Reys ${info.flight.flightNo}: yuborilgan ${fmtNum(info.sentKg)} kg, avval olingan ${fmtNum(info.takenKg)} kg, hozirgi qoldiq: ${fmtNum(leftAfterThis)} kg`
-          );
           if (leftAfterThis < 0) {
             flightOverageKg += Math.abs(leftAfterThis);
           }
         }
       });
 
-      // 2) Distributed vs Accepted discrepancy
       const excessDistributed = Math.max(0, distributedKg - acceptedKg);
-
-      // Total kg to pull from Bez-kod stock: flight overage + excess distributed
       const totalNeededFromBezKod = flightOverageKg + excessDistributed;
       const availableStock = Math.max(0, liveStockKg) + Math.max(0, bezKodInputKg);
       const deductedFromBezKod = Math.min(availableStock, totalNeededFromBezKod);
@@ -2044,28 +2229,30 @@
         totalNeededFromBezKod,
         deductedFromBezKod,
         remainingStock,
-        trashKg,
-        flightQuotaText: flightQuotaMessages.join(' | ')
+        trashKg
       };
     }
 
     window.updateWorkerReceivePreview = function() {
-      const mainFlight = getCurrentWorkerFlightNo();
       const rows = readWorkerReceiveRows();
+      const manAcc = parseFloat(document.getElementById('worker-rec-accepted-total')?.value) || 0;
+      const manDist = parseFloat(document.getElementById('worker-rec-distributed-total')?.value) || 0;
       const bezKodInput = parseFloat(document.getElementById('worker-rec-bezkod')?.value) || 0;
       const liveStock = currentUser ? getWorkerStats(currentUser.id).liveBezKodStockKg : 0;
 
-      const calc = computeReceiveBreakdown(rows, bezKodInput, liveStock);
+      const calc = computeReceiveBreakdown(rows, manAcc, manDist, bezKodInput, liveStock);
 
-      const quotaEl = document.getElementById('worker-flight-quota-banner');
-      if (quotaEl) {
-        const mainInfo = getFlightRemainingKg(mainFlight);
-        const text = calc.flightQuotaText || (mainInfo
-          ? `Reys ${mainInfo.flight.flightNo}: jami ${fmtNum(mainInfo.sentKg)} kg • qolgan ${fmtNum(mainInfo.remainingKg)} kg`
-          : '');
-        quotaEl.textContent = text;
-        quotaEl.classList.toggle('hidden', !text);
-      }
+      const bishkekPaid = parseFloat(document.getElementById('worker-bishkek-paid')?.value) || 0;
+      const cargoExp = parseFloat(document.getElementById('worker-cargo-expense')?.value) || 0;
+      const qorasuvKg = parseFloat(document.getElementById('worker-qorasuv-kg')?.value) || 0;
+      const qorasuvPaid = parseFloat(document.getElementById('worker-qorasuv-paid')?.value) || 0;
+      const qCalc = calcQorasuvBatch(calc.acceptedKg, bishkekPaid, cargoExp, qorasuvKg, qorasuvPaid);
+
+      const perKgEl = document.getElementById('qorasuv-per-kg-preview');
+      if (perKgEl) perKgEl.textContent = `${fmtNum(qCalc.totalBatchCost)} so‘m / ${fmtNum(qCalc.perKgCost)} so‘m/kg`;
+
+      const dueEl = document.getElementById('qorasuv-due-preview');
+      if (dueEl) dueEl.textContent = `${fmtNum(qCalc.qorasuvDue)} so‘m (Farq: ${fmtNum(qCalc.qorasuvDebt)} so‘m)`;
 
       const sumEl = document.getElementById('worker-rec-kg-summary');
       if (sumEl) sumEl.textContent = `${fmtNum(calc.acceptedKg)} / ${fmtNum(calc.distributedKg)} kg`;
@@ -2080,10 +2267,12 @@
     };
 
     window.selectIncomingFlight = function(flightNo) {
-      document.getElementById('worker-rec-flight').value = flightNo;
-      const sel = document.getElementById('worker-rec-flight-select');
-      if (sel) sel.value = flightNo;
-      syncWorkerFlightNoToRows();
+      const selects = Array.from(document.querySelectorAll('#worker-receive-rows-container [data-field="rowFlightSelect"]'));
+      const emptySel = selects.find(s => !s.value);
+      const targetSel = emptySel || selects[selects.length - 1];
+      if (targetSel) {
+        targetSel.value = flightNo;
+      }
       updateWorkerReceivePreview();
       showToast(`Reys tanlandi: ${flightNo}`);
     };
@@ -2091,15 +2280,42 @@
     window.handleWorkerReceiveSubmit = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
-      const mainFlightNo = document.getElementById('worker-rec-flight').value.trim();
       const rows = readWorkerReceiveRows();
-      const bezKodKg = parseFloat(document.getElementById('worker-rec-bezkod').value) || 0;
-      const totalSum = parseFloat(document.getElementById('worker-rec-total-input').value) || 0;
-      const flightNo = rows[0]?.flightNo || mainFlightNo;
-      if (!flightNo) return showToast("Reys raqamini kiriting!");
+      const selectedFlights = rows.map(r => r.flightNo).filter(Boolean);
+      const flightNo = selectedFlights.length ? selectedFlights.join(' + ') : 'Reys';
+
+      const manAcc = parseFloat(document.getElementById('worker-rec-accepted-total')?.value) || 0;
+      const manDist = parseFloat(document.getElementById('worker-rec-distributed-total')?.value) || 0;
+      const bezKodKg = parseFloat(document.getElementById('worker-rec-bezkod')?.value) || 0;
+      const totalSum = parseFloat(document.getElementById('worker-rec-total-input')?.value) || 0;
 
       const liveStock = getWorkerStats(currentUser.id).liveBezKodStockKg;
-      const calc = computeReceiveBreakdown(rows, bezKodKg, liveStock);
+      const calc = computeReceiveBreakdown(rows, manAcc, manDist, bezKodKg, liveStock);
+
+      const bishkekPaid = parseFloat(document.getElementById('worker-bishkek-paid')?.value) || 0;
+      const cargoExp = parseFloat(document.getElementById('worker-cargo-expense')?.value) || 0;
+      const qorasuvKg = parseFloat(document.getElementById('worker-qorasuv-kg')?.value) || 0;
+      const qorasuvPaid = parseFloat(document.getElementById('worker-qorasuv-paid')?.value) || 0;
+
+      if (qorasuvKg > 0 || qorasuvPaid > 0 || bishkekPaid > 0 || cargoExp > 0) {
+        const qCalc = calcQorasuvBatch(calc.acceptedKg, bishkekPaid, cargoExp, qorasuvKg, qorasuvPaid);
+        state.qorasuvTransfers.unshift({
+          id: generateId('qorasuv'),
+          workerId: currentUser.id,
+          flightNo,
+          flights: selectedFlights,
+          totalKg: calc.acceptedKg,
+          bishkekPaid: qCalc.bishkek,
+          cargoExpense: qCalc.exp,
+          totalBatchCost: qCalc.totalBatchCost,
+          perKgCost: qCalc.perKgCost,
+          qorasuvKg: qCalc.qKg,
+          qorasuvDue: qCalc.qorasuvDue,
+          qorasuvPaid: qCalc.qPaid,
+          qorasuvDebt: qCalc.qorasuvDebt,
+          createdAt: Date.now()
+        });
+      }
 
       await saveCollectionItem('workerRecords', {
         workerId: currentUser.id,
@@ -2114,11 +2330,11 @@
         items: rows
       });
 
-      document.getElementById('worker-rec-flight').value = '';
-      document.getElementById('worker-rec-bezkod').value = '';
-      document.getElementById('worker-rec-total-input').value = '';
+      ['worker-rec-accepted-total', 'worker-rec-distributed-total', 'worker-bishkek-paid', 'worker-cargo-expense', 'worker-qorasuv-kg', 'worker-qorasuv-paid', 'worker-rec-bezkod', 'worker-rec-total-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       document.getElementById('worker-receive-rows-container').innerHTML = createWorkerReceiveRowHtml(0, '');
-      populateWorkerFlightDropdown();
       updateWorkerReceivePreview();
       showToast("Reys qabul qilindi va saqlandi!");
     };
@@ -2176,7 +2392,6 @@
       const otherExpUsd = exps.reduce((s, e) => s + expUsd(e), 0);
       const totalAdminExpensesUsd = packUsd + otherExpUsd;
 
-      // 3rd sheet (China Logistics) metrics
       const chinaSheetKg = chinaRows.reduce((s, r) => s + (Number(r.kg) || 0), 0);
       const chinaSheetSumUsd = chinaRows.reduce((s, r) => s + (r.totalSumUsd != null ? Number(r.totalSumUsd) : toUsd(r.totalSum, 'USD')), 0);
       const chinaSheetCostUsd = chinaRows.reduce((s, r) => s + (r.costSumUsd != null ? Number(r.costSumUsd) : toUsd(r.costSum, 'USD')), 0);
@@ -2185,7 +2400,6 @@
       const totalAcceptedByWorkersKg = wRecs.reduce((s, r) => s + (Number(r.acceptedKg) || 0), 0);
       const chinaRemainingKg = Math.max(0, totalKg - totalAcceptedByWorkersKg);
 
-      // Partner 50% share across workers
       const workers = state.users.filter(u => u.role === 'worker');
       let totalPartnerShareKgs = 0;
       workers.forEach(w => {
@@ -2316,7 +2530,7 @@
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex justify-between"><span>Qirg‘iziston tushumi (${fmtNum(m.workerIncomeKgs)} so‘m):</span><b class="text-emerald-600">+${formatMoneyFromUsd(m.incomeUsd, curr)}</b></div>
             <div class="flex justify-between"><span>Xitoy 3-varoq foydasi:</span><b class="text-emerald-600">+${formatMoneyFromUsd(m.chinaSheetProfitUsd, curr)}</b></div>
-            <div class="flex justify-between"><span>Sherik ishchi ulushi (50%):</span><b class="text-purple-700">-${formatMoneyFromUsd(m.partnerShareUsd, curr)}</b></div>
+            <div class="flex justify-between"><span>Sherik / Menejer ulushi (50%):</span><b class="text-purple-700">-${formatMoneyFromUsd(m.partnerShareUsd, curr)}</b></div>
             <div class="flex justify-between"><span>Xitoy yuk + qadoqlash tannarxi:</span><b class="text-rose-600">-${formatMoneyFromUsd(m.totalShipmentUsd, curr)}</b></div>
             <div class="flex justify-between"><span>Boshqa rasxodlar:</span><b class="text-rose-600">-${formatMoneyFromUsd(m.otherExpUsd, curr)}</b></div>
             <div class="flex justify-between"><span>Ishchilar rasxodlari (${fmtNum(m.workerExpensesKgs)} so‘m):</span><b class="text-rose-600">-${formatMoneyFromUsd(m.workerExpUsd, curr)}</b></div>
@@ -2352,22 +2566,22 @@
             <div class="text-[11px] text-slate-500">${fmtDate(r.createdAt)} • Qabul: <b>${fmtNum(r.acceptedKg)} kg</b> • Tarq: <b>${fmtNum(r.distributedKg)} kg</b> • Bez kod (+): <b>${fmtNum(r.bezKodKg)} kg</b> • Bez kod (-): <b class="text-amber-700">${fmtNum(r.bezKodDeducted || 0)} kg</b> • Musur: <b class="text-rose-600">${fmtNum(r.trashKg)} kg</b></div>
           </div>
         `).join('') : '<p class="text-slate-400 text-center py-4">Ma’lumot yo‘q</p>';
-      } else if (sectionKind === 'expenses') {
-        titleEl.textContent = "Rasxodlar istoriyasi";
-        bodyEl.innerHTML = st.exps.length ? st.exps.map(x => `
+      } else if (sectionKind === 'men') {
+        titleEl.textContent = "Men olgan pul istoriyasi";
+        bodyEl.innerHTML = st.menList.length ? st.menList.map(x => `
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between">
             <div><b class="text-slate-900 block">${x.note}</b><span class="text-[11px] text-slate-400">${fmtDate(x.createdAt)}</span></div>
-            <b class="text-rose-600">-${fmtNum(x.amount)} so‘m</b>
+            <b class="text-amber-700">-${fmtNum(x.amount)} so‘m</b>
           </div>
-        `).join('') : '<p class="text-slate-400 text-center py-4">Rasxod yo‘q</p>';
-      } else if (sectionKind === 'handovers') {
-        titleEl.textContent = "Xo‘jayinga topshirilgan pullar istoriyasi";
-        bodyEl.innerHTML = st.hands.length ? st.hands.map(x => `
+        `).join('') : '<p class="text-slate-400 text-center py-4">Ma’lumot yo‘q</p>';
+      } else if (sectionKind === 'akam') {
+        titleEl.textContent = "Akam olgan pul istoriyasi";
+        bodyEl.innerHTML = st.akamList.length ? st.akamList.map(x => `
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between">
             <div><b class="text-slate-900 block">${x.note}</b><span class="text-[11px] text-slate-400">${fmtDate(x.createdAt)}</span></div>
-            <b class="text-blue-700">${fmtNum(x.amount)} so‘m</b>
+            <b class="text-blue-700">-${fmtNum(x.amount)} so‘m</b>
           </div>
-        `).join('') : '<p class="text-slate-400 text-center py-4">Topshirilgan pul yo‘q</p>';
+        `).join('') : '<p class="text-slate-400 text-center py-4">Ma’lumot yo‘q</p>';
       }
 
       document.getElementById('info-detail-modal').classList.remove('hidden');
@@ -2389,12 +2603,14 @@
 
       const combinedFinance = [
         ...stats.exps.map(x => ({ ...x, kind: 'expense' })),
-        ...stats.hands.map(x => ({ ...x, kind: 'handover' }))
+        ...stats.hands.map(x => ({ ...x, kind: 'handover' })),
+        ...stats.menList.map(x => ({ ...x, kind: 'men' })),
+        ...stats.akamList.map(x => ({ ...x, kind: 'akam' }))
       ].sort((a, b) => b.createdAt - a.createdAt);
 
       const partnerBlock = stats.isPartner ? `
         <div class="mt-2 pt-2 border-t border-white/10 text-xs space-y-1">
-          <div class="flex justify-between"><span class="text-purple-300">Sherik ulushi (50%):</span><b class="text-purple-300">${fmtNum(stats.partnerShareKgs)} so‘m</b></div>
+          <div class="flex justify-between"><span class="text-purple-300">Sherik / Menejer ulushi (50%):</span><b class="text-purple-300">${fmtNum(stats.partnerShareKgs)} so‘m</b></div>
           <div class="flex justify-between"><span class="text-emerald-300">Sizning ulushingiz (50%):</span><b class="text-emerald-300">${fmtNum(stats.bossShareKgs)} so‘m</b></div>
         </div>
       ` : '';
@@ -2409,8 +2625,8 @@
           <p class="text-xs text-slate-400">≈ ${fmtNum(debtUsd)} $</p>
           <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-xs">
             <div><span class="text-slate-400 block text-[10px]">${i18n[currentLang].totalIncomeShort}</span><b class="text-emerald-400">${fmtNum(stats.totalIncome)}</b></div>
-            <div><span class="text-slate-400 block text-[10px]">${i18n[currentLang].totalExpenseShort}</span><b class="text-rose-400">${fmtNum(stats.totalExpenses)}</b></div>
-            <div><span class="text-slate-400 block text-[10px]">${i18n[currentLang].handedToBossShort}</span><b class="text-blue-400">${fmtNum(stats.totalHanded)}</b></div>
+            <div><span class="text-slate-400 block text-[10px]">Men olgan</span><b class="text-amber-300">${fmtNum(stats.menPulSum)}</b></div>
+            <div><span class="text-slate-400 block text-[10px]">Akam olgan</span><b class="text-sky-300">${fmtNum(stats.akamPulSum)}</b></div>
           </div>
           ${partnerBlock}
         </div>
@@ -2423,16 +2639,24 @@
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2">
-          <h4 class="text-xs font-bold text-slate-900">${i18n[currentLang].expenseAndHandoverHistory}</h4>
-          ${combinedFinance.length ? combinedFinance.map(item => `
-            <div class="flex items-center justify-between text-xs py-2 border-b border-slate-100 last:border-0">
-              <div>
-                <span class="font-semibold ${item.kind === 'handover' ? 'text-blue-600' : 'text-rose-600'}">${item.kind === 'handover' ? 'Xo‘jayinga' : 'Rasxod'}:</span>
-                <span class="text-slate-700">${item.note}</span>
+          <h4 class="text-xs font-bold text-slate-900">Pul harakatlari istoriyasi</h4>
+          ${combinedFinance.length ? combinedFinance.map(item => {
+            const labelMap = {
+              handover: 'Xo‘jayinga',
+              expense: 'Rasxod',
+              men: 'Men olgan',
+              akam: 'Akam olgan'
+            };
+            return `
+              <div class="flex items-center justify-between text-xs py-2 border-b border-slate-100 last:border-0">
+                <div>
+                  <span class="font-semibold text-slate-800">${labelMap[item.kind] || 'Pul'}:</span>
+                  <span class="text-slate-600">${item.note}</span>
+                </div>
+                <b class="text-slate-900">${fmtNum(item.amount)} so‘m</b>
               </div>
-              <b class="${item.kind === 'handover' ? 'text-blue-700' : 'text-rose-700'}">${fmtNum(item.amount)} so‘m</b>
-            </div>
-          `).join('') : `<p class="text-xs text-slate-400 text-center py-2">${i18n[currentLang].noDataYet}</p>`}
+            `;
+          }).join('') : `<p class="text-xs text-slate-400 text-center py-2">${i18n[currentLang].noDataYet}</p>`}
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2">
@@ -2521,7 +2745,7 @@
           </div>
           <label class="flex items-center gap-2 text-xs font-semibold text-purple-900 cursor-pointer pt-0.5">
             <input type="checkbox" ${u.isPartner ? 'checked' : ''} onchange="toggleWorkerPartnerStatus('${u.id}', this.checked)" class="rounded border-slate-300 text-purple-600" />
-            <span>Sherik ishchi (foydaning 50% ulushi)</span>
+            <span>Sherik / Menejer (foydaning 50% ulushi)</span>
           </label>
         </div>
       `).join('');
@@ -2634,7 +2858,6 @@
         ? `Sherik ulushi: -${formatMoneyFromUsd(m.partnerShareUsd, curr)}`
         : `Yo‘lda: ${formatMoneyFromUsd(m.inTransitUsd, curr)}`;
 
-      // China Warehouse & Logistics Dashboard Boxes
       document.getElementById('china-dash-kg').textContent = `${fmtNum(m.totalKg)} kg`;
       document.getElementById('china-dash-rem').textContent = `Qoldiq: ${fmtNum(m.chinaRemainingKg)} kg`;
       document.getElementById('china-dash-sum').textContent = formatMoneyFromUsd(m.chinaSheetSumUsd, curr);
@@ -2660,6 +2883,7 @@
                 <span class="text-[11px] text-slate-400">${w.phone}</span>
               </div>
               <p class="text-xs text-slate-500">Qabul: <b class="text-slate-700">${fmtNum(st.acceptedKg)} kg</b> • Tarqatilgan: <b class="text-emerald-600">${fmtNum(st.distributedKg)} kg</b></p>
+              <p class="text-[11px] text-slate-500">Men: <b>${fmtNum(st.menPulSum)}</b> • Akam: <b>${fmtNum(st.akamPulSum)}</b></p>
               ${st.isPartner ? `<p class="text-[11px] text-purple-700 font-semibold">Sherik 50% foyda: ${fmtNum(st.partnerShareKgs)} so‘m</p>` : ''}
             </div>
             <div class="text-right">
@@ -2732,6 +2956,7 @@
     function renderWorkerDashboard() {
       if (!currentUser || currentUser.role !== 'worker') return;
       const st = getWorkerStats(currentUser.id);
+      const qSummary = getQorasuvSummaryForWorker(currentUser.id);
       const debtUsd = state.rates.kgs > 0 ? (st.debt / state.rates.kgs) : 0;
 
       const partnerBadge = document.getElementById('worker-partner-badge');
@@ -2746,18 +2971,48 @@
       document.getElementById('worker-stat-debt').textContent = `${fmtNum(st.debt)} so‘m`;
       document.getElementById('worker-stat-debt-usd').textContent = `≈ ${fmtNum(debtUsd)} $`;
       document.getElementById('worker-stat-income').textContent = fmtNum(st.totalIncome);
-      document.getElementById('worker-stat-expenses').textContent = fmtNum(st.totalExpenses);
-      document.getElementById('worker-stat-handed').textContent = fmtNum(st.totalHanded);
+      document.getElementById('worker-stat-men-pul').textContent = fmtNum(st.menPulSum);
+      document.getElementById('worker-stat-akam-pul').textContent = fmtNum(st.akamPulSum);
 
       document.getElementById('worker-stat-accepted').textContent = `${fmtNum(st.acceptedKg)} kg`;
       document.getElementById('worker-stat-distributed').textContent = `${fmtNum(st.distributedKg)} kg`;
       document.getElementById('worker-stat-bezkod').textContent = `${fmtNum(st.bezKodKg)} kg`;
       document.getElementById('worker-stat-trash').textContent = `${fmtNum(st.trashKg)} kg`;
 
+      // Qorasuv dashboard block
+      const qBadge = document.getElementById('qorasuv-debt-badge');
+      if (qBadge) {
+        qBadge.textContent = qSummary.netDebt >= 0
+          ? `Qorasuv qarzi: ${fmtNum(qSummary.netDebt)} so‘m`
+          : `Ortiqcha to‘langan: ${fmtNum(Math.abs(qSummary.netDebt))} so‘m`;
+        qBadge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+          qSummary.netDebt > 0
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        }`;
+      }
+      const qKgEl = document.getElementById('qorasuv-dash-kg');
+      const qDueEl = document.getElementById('qorasuv-dash-due');
+      const qPaidEl = document.getElementById('qorasuv-dash-paid');
+      const qBreakEl = document.getElementById('qorasuv-flight-breakdown');
+      if (qKgEl) qKgEl.textContent = `${fmtNum(qSummary.totalKg)} kg`;
+      if (qDueEl) qDueEl.textContent = `${fmtNum(qSummary.totalDue)} so‘m`;
+      if (qPaidEl) qPaidEl.textContent = `${fmtNum(qSummary.totalPaid)} so‘m`;
+      if (qBreakEl) {
+        qBreakEl.innerHTML = qSummary.byFlightList.length
+          ? qSummary.byFlightList.map(bf => `
+              <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                <span>Reys: <b>${bf.label}</b> — berilgan: <b>${fmtNum(bf.kg)} kg</b></span>
+                <span class="font-bold text-indigo-900">Qarz: ${fmtNum(bf.due - bf.paid)} so‘m</span>
+              </div>
+            `).join('')
+          : '<p class="text-[11px] text-slate-400 text-center">Qorasuvga berilgan yuk kiritilmagan</p>';
+      }
+
       const histEl = document.getElementById('worker-dash-history');
       const combined = [
-        ...st.exps.map(x => ({ ...x, kind: 'expense' })),
-        ...st.hands.map(x => ({ ...x, kind: 'handover' }))
+        ...st.menList.map(x => ({ ...x, kind: 'men' })),
+        ...st.akamList.map(x => ({ ...x, kind: 'akam' }))
       ].sort((a, b) => b.createdAt - a.createdAt);
 
       if (!combined.length) {
@@ -2768,18 +3023,21 @@
       histEl.innerHTML = combined.map(item => `
         <div class="flex items-center justify-between text-xs py-2 border-b border-slate-100 last:border-0">
           <div>
-            <span class="font-bold ${item.kind === 'handover' ? 'text-blue-600' : 'text-rose-600'}">${item.kind === 'handover' ? 'Xo‘jayinga' : 'Rasxod'}:</span>
+            <span class="font-bold ${item.kind === 'men' ? 'text-amber-700' : 'text-blue-700'}">${item.kind === 'men' ? 'Men olgan' : 'Akam olgan'}:</span>
             <span class="text-slate-700">${item.note}</span>
             <span class="text-[10px] text-slate-400 ml-1">${fmtDate(item.createdAt)}</span>
           </div>
-          <span class="font-bold ${item.kind === 'handover' ? 'text-blue-700' : 'text-rose-700'}">${item.kind === 'handover' ? '' : '-'}${fmtNum(item.amount)} so‘m</span>
+          <span class="font-bold ${item.kind === 'men' ? 'text-amber-700' : 'text-blue-700'}">-${fmtNum(item.amount)} so‘m</span>
         </div>
       `).join('');
     }
 
     function renderWorkerReceiveTab() {
       if (!currentUser || currentUser.role !== 'worker') return;
-      populateWorkerFlightDropdown();
+      refreshWorkerFlightSelects();
+
+      const countBadge = document.getElementById('worker-flights-count-badge');
+      if (countBadge) countBadge.textContent = String(state.adminFlights.length);
 
       const incEl = document.getElementById('worker-incoming-flights');
       if (!state.adminFlights.length) {
@@ -2788,11 +3046,17 @@
         incEl.innerHTML = state.adminFlights.map(f => {
           const q = getFlightRemainingKg(f.flightNo);
           const remStr = q ? `Qoldiq: ${fmtNum(q.remainingKg)} kg` : `${fmtNum(f.kg)} kg`;
+          const isRec = f.status === 'received';
           return `
-            <button type="button" onclick="selectIncomingFlight('${f.flightNo.replace(/'/g, "\\'")}')" class="shrink-0 bg-white hover:bg-blue-100/60 border border-blue-200 px-3 py-2 rounded-xl text-left transition-all">
-              <span class="text-xs font-bold text-blue-900 block">${f.flightNo}</span>
-              <span class="text-[11px] font-semibold text-sky-700">${remStr}</span>
-            </button>
+            <div onclick="selectIncomingFlight('${f.flightNo.replace(/'/g, "\\'")}')" class="w-full bg-white hover:bg-blue-100/60 border border-blue-200 px-3 py-2 rounded-xl flex items-center justify-between cursor-pointer transition-all text-xs">
+              <div>
+                <span class="font-bold text-blue-950">${f.flightNo}</span>
+                <span class="text-slate-500 ml-1.5">${fmtNum(f.kg)} kg • ${remStr}</span>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isRec ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${isRec ? 'Qabul qilindi' : 'Yo‘lda'}
+              </span>
+            </div>
           `;
         }).join('');
       }
