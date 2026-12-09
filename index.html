@@ -54,19 +54,16 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Language Switcher: UZ / RU -->
         <div class="bg-slate-100 p-0.5 rounded-xl flex items-center border border-slate-200">
           <button onclick="setLang('uz')" id="lang-uz" class="px-2 py-1 text-[11px] font-bold rounded-lg transition-all bg-white text-slate-900 shadow-xs">UZ</button>
           <button onclick="setLang('ru')" id="lang-ru" class="px-2 py-1 text-[11px] font-bold rounded-lg transition-all text-slate-500 hover:text-slate-900">RU</button>
         </div>
 
-        <!-- Currency Rates Button (Admin only) -->
         <button onclick="openRatesModal()" id="rates-header-btn" class="hidden items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold transition-all">
           <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600"></i>
           <span data-i18n="ratesBtn">Kurslar</span>
         </button>
 
-        <!-- Logout Button -->
         <button id="logout-btn" onclick="logoutUser()" class="hidden p-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition-all" title="Chiqish">
           <i data-lucide="log-out" class="w-4 h-4"></i>
         </button>
@@ -79,7 +76,6 @@
     <main id="login-screen" class="flex-1 p-5 flex flex-col justify-center">
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-5">
 
-        <!-- A) PIN LOCK SCREEN -->
         <div id="pin-lock-box" class="hidden space-y-4">
           <div class="text-center space-y-1.5">
             <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2 border border-blue-100">
@@ -112,7 +108,6 @@
           </div>
         </div>
 
-        <!-- B) PHONE + ACCESS CODE LOGIN -->
         <div id="phone-auth-box" class="space-y-4">
           <div class="text-center space-y-1.5">
             <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2 border border-blue-100">
@@ -411,7 +406,7 @@
     <!-- SCREEN 3: WORKER / MANAGER PANEL (QIRG'IZISTON FILIALI)     -->
     <!-- ========================================================= -->
     <main id="worker-screen" class="hidden flex-1 p-4 space-y-4">
-      <!-- TAB 1: DASHBOARD (1-BET: Men olgan pul, Akam olgan pul, Qorasuv hisoboti/qarzi) -->
+      <!-- TAB 1: DASHBOARD -->
       <section id="worker-tab-dashboard" class="space-y-4">
         <div class="flex items-center justify-between">
           <div>
@@ -440,47 +435,73 @@
               <i data-lucide="wallet" class="w-5 h-5 text-amber-400"></i>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-xs">
+
+          <!-- Top summary row: differs cleanly between Manager and Regular Worker -->
+          <div id="worker-dash-top-grid" class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-xs">
             <div onclick="openWorkerSectionHistory('income')" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
               <p class="text-slate-400 text-[11px]" data-i18n="totalIncomeShort">Jami tushum</p>
               <p id="worker-stat-income" class="font-bold text-emerald-400 mt-0.5">0</p>
             </div>
-            <div onclick="openWorkerSectionHistory('men')" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
-              <p class="text-slate-400 text-[11px]">Men olgan pul</p>
+            <div onclick="openWorkerSectionHistory('men')" id="w-top-col2" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
+              <p id="w-top-col2-label" class="text-slate-400 text-[11px]">Men olgan pul</p>
               <p id="worker-stat-men-pul" class="font-bold text-amber-300 mt-0.5">0</p>
             </div>
-            <div onclick="openWorkerSectionHistory('akam')" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
-              <p class="text-slate-400 text-[11px]">Akam olgan pul</p>
+            <div onclick="openWorkerSectionHistory('akam')" id="w-top-col3" class="cursor-pointer hover:bg-white/5 p-1 rounded-lg">
+              <p id="w-top-col3-label" class="text-slate-400 text-[11px]">Akam olgan pul</p>
               <p id="worker-stat-akam-pul" class="font-bold text-sky-300 mt-0.5">0</p>
             </div>
           </div>
+
           <div id="worker-partner-profit-box" class="hidden pt-2 border-t border-white/10 flex items-center justify-between text-xs">
             <span class="text-purple-300 font-medium">Sheriklik foyda ulushi (50%):</span>
             <b id="worker-stat-partner-share" class="text-sm font-extrabold text-purple-300">0 so‘m</b>
           </div>
         </div>
 
-        <!-- 1-BETDAGI 2 TA KATEGORIYA: MEN OLGAN PUL & AKAM OLGAN PUL -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700">Men olgan pul</h3>
-          <form onsubmit="handleMenOlganPul(event)" class="flex items-center gap-2">
-            <input type="text" id="men-pul-note" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <input type="number" step="any" id="men-pul-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
-          </form>
+        <!-- MANAGER 1-BET FORMS: MEN OLGAN PUL & AKAM OLGAN PUL -->
+        <div id="manager-dash-money-forms" class="space-y-3">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700">Men olgan pul</h3>
+            <form onsubmit="handleMenOlganPul(event)" class="flex items-center gap-2">
+              <input type="text" id="men-pul-note" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <input type="number" step="any" id="men-pul-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+            </form>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700">Akam olgan pul</h3>
+            <form onsubmit="handleAkamOlganPul(event)" class="flex items-center gap-2">
+              <input type="text" id="akam-pul-note" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <input type="number" step="any" id="akam-pul-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+            </form>
+          </div>
         </div>
 
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700">Akam olgan pul</h3>
-          <form onsubmit="handleAkamOlganPul(event)" class="flex items-center gap-2">
-            <input type="text" id="akam-pul-note" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <input type="number" step="any" id="akam-pul-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
-          </form>
+        <!-- REGULAR WORKER 1-BET FORMS: RASXOD & MENEJERGA TOPSHIRILGAN PUL -->
+        <div id="regular-worker-dash-money-forms" class="hidden space-y-3">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700">Rasxod</h3>
+            <form onsubmit="handleWorkerExpense(event)" class="flex items-center gap-2">
+              <input type="text" id="rw-exp-note" required placeholder="Izoh (masalan: Yo‘l / Oylik / Shaxsiy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <input type="number" step="any" id="rw-exp-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+            </form>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700">Menejerga topshirilgan pul</h3>
+            <form onsubmit="handleWorkerHandover(event)" class="flex items-center gap-2">
+              <input type="text" id="rw-handover-note" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <input type="number" step="any" id="rw-handover-amount" required placeholder="Summa (so‘m)" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+            </form>
+          </div>
         </div>
 
-        <!-- QORASUV BILAN HISOBOT / QORASUV QARZI (DASHBOARDDA) -->
-        <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-xs space-y-2.5">
+        <!-- QORASUV BILAN HISOBOT / QORASUV QARZI (MANAGER ONLY) -->
+        <div id="manager-qorasuv-dash-box" class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-xs space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <i data-lucide="scale" class="w-4 h-4 text-indigo-600"></i>
@@ -526,17 +547,17 @@
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900">Men olgan / Akam olgan pullar istoriyasi</h3>
+          <h3 id="worker-dash-history-title" class="text-sm font-bold text-slate-900">Pul harakatlari istoriyasi</h3>
           <div id="worker-dash-history" class="space-y-2">
             <p class="text-xs text-slate-400 text-center py-3" data-i18n="noDataYet">Hozircha ma’lumot kiritilmagan</p>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: RECEIVE, MULTI-FLIGHT AGGREGATION, QORASUV, EXPENSE & HANDOVER -->
+      <!-- TAB 2: RECEIVE & DISTRIBUTE -->
       <section id="worker-tab-receive" class="hidden space-y-4">
-        <!-- Expandable China Flights List (Yo'lda / Qabul qilindi) -->
-        <div class="bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200/70 space-y-2">
+        <!-- Expandable China Flights List (MANAGER ONLY — Regular worker does NOT see Bishkek/China flights) -->
+        <div id="manager-incoming-flights-box" class="bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200/70 space-y-2">
           <button type="button" onclick="toggleIncomingFlightsList()" class="w-full flex items-center justify-between text-left">
             <h3 class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
               <i data-lucide="plane-landing" class="w-4 h-4 text-blue-600"></i>
@@ -553,35 +574,37 @@
           </div>
         </div>
 
-        <!-- 2-BETGA KO'CHIRILGAN: OTDELNIY RASXOD & XO'JAYINGA TOPSHIRILGAN PUL -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="otherExpense">Otdelniy rasxod</h3>
-          <form onsubmit="handleWorkerExpense(event)" class="flex items-center gap-2">
-            <input type="text" id="worker-exp-note" required data-i18n-placeholder="expenseNotePlaceholder" placeholder="Labo / Izoh" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <input type="number" step="any" id="worker-exp-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-24 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
-          </form>
+        <!-- 2-BETGA KO'CHIRILGAN: OTDELNIY RASXOD & XO'JAYINGA TOPSHIRILGAN PUL (MANAGER ONLY) -->
+        <div id="manager-tab2-extra-forms" class="space-y-3">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="otherExpense">Otdelniy rasxod</h3>
+            <form onsubmit="handleWorkerExpense(event)" class="flex items-center gap-2">
+              <input type="text" id="worker-exp-note" required data-i18n-placeholder="expenseNotePlaceholder" placeholder="Labo / Izoh" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <input type="number" step="any" id="worker-exp-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-24 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+            </form>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600" data-i18n="handedToBossTitle">Xo‘jayinga topshirilgan pul</h3>
+            <form onsubmit="handleWorkerHandover(event)" class="flex items-center gap-2">
+              <input type="text" id="worker-handover-note" data-i18n-placeholder="handoverNotePlaceholder" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <input type="number" step="any" id="worker-handover-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
+              <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
+            </form>
+          </div>
         </div>
 
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600" data-i18n="handedToBossTitle">Xo‘jayinga topshirilgan pul</h3>
-          <form onsubmit="handleWorkerHandover(event)" class="flex items-center gap-2">
-            <input type="text" id="worker-handover-note" data-i18n-placeholder="handoverNotePlaceholder" placeholder="Izoh (ixtiyoriy)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <input type="number" step="any" id="worker-handover-amount" required data-i18n-placeholder="sumSomPlaceholder" placeholder="Summa" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm" />
-            <button type="submit" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold transition-all" data-i18n="confirmBtn">Tasdiqlash</button>
-          </form>
-        </div>
-
-        <!-- REYSNI QABUL QILISH, JAMLAB TARQATISH & QORASUV HISOB-KITOBI -->
+        <!-- REYSNI QABUL QILISH VA TARQATISH FORMASI -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
           <h3 class="text-sm font-bold text-slate-900" data-i18n="receiveAndDistributeTitle">Reysni qabul qilish va tarqatish</h3>
           <form onsubmit="handleWorkerReceiveSubmit(event)" class="space-y-3">
 
-            <!-- Multiple flight rows (no manual flight text box at top; select flight per row) -->
+            <!-- Flight rows -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold text-slate-700">Reys qatorlari (bir nechta reysni jamlab olish)</label>
-                <button type="button" onclick="addWorkerReceiveRow()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                <label id="worker-rows-section-label" class="block text-xs font-semibold text-slate-700">Reys qatorlari (bir nechta reysni jamlab olish)</label>
+                <button type="button" id="worker-add-row-btn" onclick="addWorkerReceiveRow()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Qator qo‘shish</span>
                 </button>
@@ -589,6 +612,7 @@
               <div id="worker-receive-rows-container" class="space-y-2"></div>
             </div>
 
+            <!-- Unified summary block: Qabul qilingan yuk, Tarqatilgan yuk, Bez kod, Jami tushum -->
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Qabul qilingan yuk (kg)</label>
@@ -596,12 +620,20 @@
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Tarqatilgan yuk (kg)</label>
-                <input type="number" step="any" id="worker-rec-distributed-total" oninput="updateWorkerReceivePreview()" placeholder="Jamlab tarqatilgan kg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-bold text-emerald-700" />
+                <input type="number" step="any" id="worker-rec-distributed-total" oninput="updateWorkerReceivePreview()" placeholder="Tarqatilgan kg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-bold text-emerald-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="bezKodKgLabel">Bez kod zaxira (kg)</label>
+                <input type="number" step="any" id="worker-rec-bezkod" oninput="updateWorkerReceivePreview()" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="totalSumSomLabel">Jami tushum (so‘m)</label>
+                <input type="number" step="any" id="worker-rec-total-input" required placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-bold text-emerald-700" />
               </div>
             </div>
 
-            <!-- Bishkek Payment, Cargo Expense & Qorasuv Given Kg -->
-            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2.5">
+            <!-- Bishkek Payment, Cargo Expense & Qorasuv Given Kg (MANAGER ONLY — Hidden for regular worker) -->
+            <div id="manager-bishkek-qorasuv-box" class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2.5">
               <p class="text-xs font-bold text-indigo-950">Bishkek to‘lovi, Rasxod va Qorasuv (kg)</p>
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -635,29 +667,13 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="bezKodKgLabel">Bez kod zaxira qo‘shish (kg)</label>
-                <input type="number" step="any" id="worker-rec-bezkod" oninput="updateWorkerReceivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-medium" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="totalSumSomLabel">Jami tushum (so‘m)</label>
-                <input type="number" step="any" id="worker-rec-total-input" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 outline-none text-sm font-bold text-emerald-700" />
-              </div>
-            </div>
-
             <div class="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70 flex items-center justify-between text-xs">
               <span class="text-slate-600">Jami qabul / tarqatilgan:</span>
               <span id="worker-rec-kg-summary" class="font-bold text-slate-900">0 / 0 kg</span>
             </div>
 
-            <div class="bg-sky-50 px-3.5 py-2 rounded-xl border border-sky-200/80 flex items-center justify-between text-xs">
-              <span class="text-sky-800">Reys oshiqcha kg → Bez kod minus:</span>
-              <span id="worker-rec-flight-overage-preview" class="font-bold text-sky-900">0 kg</span>
-            </div>
-
             <div class="bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200/70 flex items-center justify-between text-xs">
-              <span class="text-amber-800">Jami Bez kod minus / Qolgan zaxira:</span>
+              <span class="text-amber-800">Bez kod minus / Qolgan zaxira:</span>
               <span id="worker-rec-bezkod-preview" class="font-bold text-amber-900">0 kg / 0 kg</span>
             </div>
 
@@ -777,7 +793,7 @@
       </div>
     </div>
 
-    <!-- MODAL 3: MANAGE WORKERS, PHONES & PARTNER (50%) STATUS -->
+    <!-- MODAL 3: MANAGE WORKERS, PHONES, ROLES & BRANCHES -->
     <div id="manage-workers-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between">
@@ -786,21 +802,30 @@
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <p class="text-xs text-slate-500" data-i18n="manageWorkersDesc">Ishchilar o‘z telefonidan shu raqam va kodni terib kirishadi. Sherik / Menejer foydaning 50% ini oladi:</p>
+        <p class="text-xs text-slate-500" data-i18n="manageWorkersDesc">Ishchilar o‘z telefonidan shu raqam va kodni terib kirishadi. Rol va filialni belgilang:</p>
 
         <form onsubmit="handleAddWorker(event)" class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
-          <p class="text-xs font-bold text-slate-700">Yangi ishchi qo‘shish</p>
+          <p class="text-xs font-bold text-slate-700">Yangi foydalanuvchi qo‘shish</p>
           <div class="grid grid-cols-2 gap-2">
             <input type="text" id="new-worker-name" required placeholder="Ism (masalan: OHUNJON)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
             <input type="tel" id="new-worker-phone" required placeholder="+996..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
           </div>
-          <input type="text" id="new-worker-code" required placeholder="Ishchi kirish kodi (parol)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
-          <label class="flex items-center gap-2 pt-1 text-xs font-semibold text-purple-900 cursor-pointer">
-            <input type="checkbox" id="new-worker-is-partner" class="rounded border-slate-300 text-purple-600 focus:ring-purple-500" />
-            <span>Sherik / Menejer (foydaning 50% ulushi)</span>
-          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="new-worker-code" required placeholder="Kirish kodi (parol)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            <select id="new-worker-role-type" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none">
+              <option value="worker">Oddiy ishchi</option>
+              <option value="manager">Menejer (Sherik 50%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Filial biriktirish</label>
+            <select id="new-worker-branch" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none">
+              <option value="Bishkek">Bishkek (Asosiy)</option>
+              <option value="Qorasuv">Qorasuv</option>
+            </select>
+          </div>
           <button type="submit" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-            Ishchini qo‘shish
+            Qo‘shish
           </button>
         </form>
 
@@ -830,7 +855,7 @@
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZnlyYmR2bGh0ZXljZ3p3YnVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjkwNzYsImV4cCI6MjExMTk0NTA3Nn0.bQF157TjUV3xC_Or_tLPouEyncx0b7ibyNhNXsznzOI";
 
     const DEFAULT_USERS = [
-      { id: "admin_main", role: "admin", name: "ADMIN", phone: "+996998059292", accessCode: "080590", isPartner: false }
+      { id: "admin_main", role: "admin", name: "ADMIN", phone: "+996998059292", accessCode: "080590", isPartner: false, branch: "Admin" }
     ];
 
     async function sbFetch(path, options = {}) {
@@ -907,7 +932,7 @@
         receiveAndDistributeTitle: "Reysni qabul qilish va tarqatish",
         acceptedKgInput: "Qabul qilingan kg",
         distributedKgInput: "Tarqatilgan kg",
-        totalSumSomLabel: "Jami summa (so‘m)",
+        totalSumSomLabel: "Jami tushum (so‘m)",
         saveBtn: "Saqlash",
         tabDashboard: "Dashboard",
         tabSend: "Jo‘natish",
@@ -968,7 +993,7 @@
         receiveAndDistributeTitle: "Прием и раздача рейса",
         acceptedKgInput: "Принято кг",
         distributedKgInput: "Роздано кг",
-        totalSumSomLabel: "Общая сумма (сом)",
+        totalSumSomLabel: "Общий доход (сом)",
         saveBtn: "Сохранить",
         tabDashboard: "Дашборд",
         tabSend: "Отправка",
@@ -988,9 +1013,9 @@
     let pollTimer = null;
     let incomingFlightsExpanded = false;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v10';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v10';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v10';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v11';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v11';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v11';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -1006,6 +1031,10 @@
       qorasuvTransfers: [],
       periodCheckpoints: []
     };
+
+    function isManagerUser(u = currentUser) {
+      return Boolean(u && u.role === 'worker' && u.isPartner);
+    }
 
     function getBaseCurrency() {
       return state.rates?.baseCurrency || 'USD';
@@ -1092,8 +1121,8 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
-          || localStorage.getItem('kargo_hisobot_local_state_v9')
-          || localStorage.getItem('kargo_hisobot_local_state_v8');
+          || localStorage.getItem('kargo_hisobot_local_state_v10')
+          || localStorage.getItem('kargo_hisobot_local_state_v9');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -1256,6 +1285,14 @@
         if (Array.isArray(r.qorasuvTransfers) && r.qorasuvTransfers.length > 0) {
           state.qorasuvTransfers = r.qorasuvTransfers;
         }
+        if (r.userMeta && typeof r.userMeta === 'object') {
+          Object.entries(r.userMeta).forEach(([uid, meta]) => {
+            if (localUsersById[uid]) {
+              localUsersById[uid].isPartner = Boolean(meta.isPartner);
+              localUsersById[uid].branch = meta.branch || localUsersById[uid].branch || 'Bishkek';
+            }
+          });
+        }
       }
 
       if (Array.isArray(workersArr) && workersArr.length > 0) {
@@ -1268,6 +1305,7 @@
             phone: w.phone,
             accessCode: w.access_code || '080590',
             isPartner: Boolean(loc.isPartner),
+            branch: loc.branch || (w.role === 'admin' ? 'Admin' : 'Bishkek'),
             createdAt: Number(w.created_at) || 0
           };
         });
@@ -1491,6 +1529,14 @@
       }
     }
 
+    function buildUserMetaMap() {
+      const map = {};
+      (state.users || []).forEach(u => {
+        map[u.id] = { isPartner: Boolean(u.isPartner), branch: u.branch || 'Bishkek' };
+      });
+      return map;
+    }
+
     async function saveSettings(updatedUserObj = null) {
       persistLocalState();
       renderAll();
@@ -1505,7 +1551,8 @@
             chinaLogisticsRows: state.chinaLogisticsRows,
             workerMenPul: state.workerMenPul,
             workerAkamPul: state.workerAkamPul,
-            qorasuvTransfers: state.qorasuvTransfers
+            qorasuvTransfers: state.qorasuvTransfers,
+            userMeta: buildUserMetaMap()
           },
           updated_at: Date.now()
         })
@@ -1637,6 +1684,46 @@
       loginAsUser(found, false, !getPinForUser(found.id));
     };
 
+    function applyWorkerRoleLayout() {
+      const mgr = isManagerUser(currentUser);
+
+      document.getElementById('worker-partner-badge')?.classList.toggle('hidden', !mgr);
+      document.getElementById('worker-partner-profit-box')?.classList.toggle('hidden', !mgr);
+      document.getElementById('manager-dash-money-forms')?.classList.toggle('hidden', !mgr);
+      document.getElementById('regular-worker-dash-money-forms')?.classList.toggle('hidden', mgr);
+      document.getElementById('manager-qorasuv-dash-box')?.classList.toggle('hidden', !mgr);
+      document.getElementById('manager-incoming-flights-box')?.classList.toggle('hidden', !mgr);
+      document.getElementById('manager-tab2-extra-forms')?.classList.toggle('hidden', !mgr);
+      document.getElementById('manager-bishkek-qorasuv-box')?.classList.toggle('hidden', !mgr);
+
+      // Regular worker only needs 1 flight row in Tab 2
+      const addRowBtn = document.getElementById('worker-add-row-btn');
+      const rowsLbl = document.getElementById('worker-rows-section-label');
+      if (addRowBtn) addRowBtn.classList.toggle('hidden', !mgr);
+      if (rowsLbl) {
+        rowsLbl.textContent = mgr
+          ? "Reys qatorlari (bir nechta reysni jamlab olish)"
+          : "Reys raqamini tanlash (menejer o‘tkazgan kg avtomatik kiradi)";
+      }
+
+      // Top summary row labels
+      const c2Label = document.getElementById('w-top-col2-label');
+      const c3Label = document.getElementById('w-top-col3-label');
+      const c2Box = document.getElementById('w-top-col2');
+      const c3Box = document.getElementById('w-top-col3');
+      if (mgr) {
+        if (c2Label) c2Label.textContent = "Men olgan pul";
+        if (c3Label) c3Label.textContent = "Akam olgan pul";
+        c2Box?.setAttribute('onclick', "openWorkerSectionHistory('men')");
+        c3Box?.setAttribute('onclick', "openWorkerSectionHistory('akam')");
+      } else {
+        if (c2Label) c2Label.textContent = "Rasxod";
+        if (c3Label) c3Label.textContent = "Menejerga";
+        c2Box?.setAttribute('onclick', "openWorkerSectionHistory('expenses')");
+        c3Box?.setAttribute('onclick', "openWorkerSectionHistory('handovers')");
+      }
+    }
+
     function loginAsUser(user, silent = false, promptPin = false) {
       currentUser = user;
       persistSessionUser(user.id);
@@ -1658,6 +1745,7 @@
         document.getElementById('admin-screen').classList.add('hidden');
         document.getElementById('worker-dash-name').textContent = user.name;
         document.getElementById('nav-tab2-icon').setAttribute('data-lucide', 'package-check');
+        applyWorkerRoleLayout();
         ensureWorkerReceiveRowsInit();
       }
 
@@ -1715,6 +1803,7 @@
         if (tab === 'tab2') ensureAdminFlightRowsInit();
         if (tab === 'tab3') updateChinaRowPreview();
       } else if (currentUser?.role === 'worker') {
+        applyWorkerRoleLayout();
         document.getElementById('worker-tab-dashboard').classList.toggle('hidden', tab !== 'tab1');
         document.getElementById('worker-tab-receive').classList.toggle('hidden', tab !== 'tab2');
         if (tab === 'tab2') {
@@ -1962,6 +2051,50 @@
       showToast("Reys qatori o‘chirildi");
     };
 
+    function getAssignedKgForUserOnFlight(userId, flightNo) {
+      const clean = String(flightNo || '').trim().toLowerCase();
+      if (!clean) return null;
+      const user = state.users.find(u => u.id === userId);
+      const userBranch = String(user?.branch || '').trim().toLowerCase();
+
+      // If regular worker is in a branch (e.g. Qorasuv) and manager allocated kg to that branch on this flight
+      let assignedFromManager = 0;
+      let foundManagerAllocation = false;
+      (state.qorasuvTransfers || []).forEach(q => {
+        const qBranch = String(q.targetBranch || 'Qorasuv').trim().toLowerCase();
+        const matchesFlight = Array.isArray(q.flights) && q.flights.length
+          ? q.flights.some(fn => String(fn || '').trim().toLowerCase() === clean)
+          : String(q.flightNo || '').trim().toLowerCase() === clean;
+        if (matchesFlight && userBranch && qBranch === userBranch) {
+          assignedFromManager += Number(q.qorasuvKg) || 0;
+          foundManagerAllocation = true;
+        }
+      });
+
+      if (!isManagerUser(user) && foundManagerAllocation) {
+        return assignedFromManager;
+      }
+
+      const flight = state.adminFlights.find(f => String(f.flightNo || '').trim().toLowerCase() === clean);
+      if (!flight) return null;
+      const sentKg = Number(flight.kg) || 0;
+
+      let takenKg = 0;
+      state.workerRecords.forEach(wr => {
+        if (Array.isArray(wr.items) && wr.items.length > 0) {
+          wr.items.forEach(it => {
+            if (String(it.flightNo || wr.flightNo || '').trim().toLowerCase() === clean) {
+              takenKg += Number(it.acceptedKg) || 0;
+            }
+          });
+        } else if (String(wr.flightNo || '').trim().toLowerCase() === clean) {
+          takenKg += Number(wr.acceptedKg) || 0;
+        }
+      });
+
+      return Math.max(0, sentKg - takenKg);
+    }
+
     function getFlightRemainingKg(flightNo) {
       const clean = String(flightNo || '').trim().toLowerCase();
       if (!clean) return null;
@@ -1990,7 +2123,7 @@
       };
     }
 
-    // --- 9. WORKER / MANAGER ACTIONS (1-BET PUL KATEGORIYALARI, 2-BET MULTI-FLIGHT & QORASUV) ---
+    // --- 9. WORKER / MANAGER ACTIONS ---
     window.handleMenOlganPul = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
@@ -2042,11 +2175,13 @@
     function buildFlightSelectOptionsHtml(selectedVal = '') {
       const opts = ['<option value="">-- Reys raqamini tanlang --</option>'];
       state.adminFlights.forEach(f => {
-        const info = getFlightRemainingKg(f.flightNo);
-        const remText = info ? ` (Qolgan: ${fmtNum(info.remainingKg)} / ${fmtNum(f.kg)} kg)` : ` (${fmtNum(f.kg)} kg)`;
-        const statusText = f.status === 'received' ? ' • Qabul qilindi' : ' • Yo‘lda';
+        const assignedKg = currentUser ? getAssignedKgForUserOnFlight(currentUser.id, f.flightNo) : null;
+        const kgLabel = assignedKg != null ? `${fmtNum(assignedKg)} kg` : `${fmtNum(f.kg)} kg`;
+        const statusText = isManagerUser(currentUser)
+          ? (f.status === 'received' ? ' • Qabul qilindi' : ' • Yo‘lda')
+          : '';
         const sel = f.flightNo === selectedVal ? 'selected' : '';
-        opts.push(`<option value="${f.flightNo.replace(/"/g, '&quot;')}" ${sel}>${f.flightNo}${remText}${statusText}</option>`);
+        opts.push(`<option value="${f.flightNo.replace(/"/g, '&quot;')}" ${sel}>${f.flightNo} (${kgLabel})${statusText}</option>`);
       });
       return opts.join('');
     }
@@ -2060,6 +2195,7 @@
 
     function createWorkerReceiveRowHtml(index, prefetchedFlightNo = '') {
       const optsHtml = buildFlightSelectOptionsHtml(prefetchedFlightNo);
+      const mgr = isManagerUser(currentUser);
       return `
         <div class="worker-rec-row p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
@@ -2068,17 +2204,39 @@
           </div>
           <div>
             <label class="block text-[10px] font-semibold text-blue-900 mb-0.5">Reys raqamini tanlash</label>
-            <select data-field="rowFlightSelect" onchange="updateWorkerReceivePreview()" class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-blue-950 outline-none">
+            <select data-field="rowFlightSelect" onchange="onWorkerRowFlightSelected(this)" class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-blue-950 outline-none">
               ${optsHtml}
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <input type="number" step="any" data-field="acceptedKg" oninput="updateWorkerReceivePreview()" placeholder="Shu reysdan qabul kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
-            <input type="number" step="any" data-field="distributedKg" oninput="updateWorkerReceivePreview()" placeholder="Shu reysdan tarqatilgan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
-          </div>
+          ${mgr ? `
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" step="any" data-field="acceptedKg" oninput="updateWorkerReceivePreview()" placeholder="Shu reysdan qabul kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+              <input type="number" step="any" data-field="distributedKg" oninput="updateWorkerReceivePreview()" placeholder="Shu reysdan tarqatilgan kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none" />
+            </div>
+          ` : ''}
         </div>
       `;
     }
+
+    window.onWorkerRowFlightSelected = function(selEl) {
+      const flightNo = selEl.value;
+      const rowEl = selEl.closest('.worker-rec-row');
+      if (flightNo && currentUser) {
+        const autoKg = getAssignedKgForUserOnFlight(currentUser.id, flightNo);
+        if (autoKg != null && autoKg > 0) {
+          const accRowInp = rowEl?.querySelector('[data-field="acceptedKg"]');
+          if (accRowInp) accRowInp.value = autoKg;
+
+          const totalAccInp = document.getElementById('worker-rec-accepted-total');
+          if (totalAccInp) {
+            const allRowAcc = Array.from(document.querySelectorAll('#worker-receive-rows-container [data-field="acceptedKg"]'))
+              .reduce((s, el) => s + (parseFloat(el.value) || 0), 0);
+            totalAccInp.value = allRowAcc > 0 ? allRowAcc : autoKg;
+          }
+        }
+      }
+      updateWorkerReceivePreview();
+    };
 
     function ensureWorkerReceiveRowsInit() {
       const container = document.getElementById('worker-receive-rows-container');
@@ -2193,40 +2351,30 @@
       const rowsAcceptedKg = rows.reduce((s, r) => s + (Number(r.acceptedKg) || 0), 0);
       const rowsDistributedKg = rows.reduce((s, r) => s + (Number(r.distributedKg) || 0), 0);
 
-      const acceptedKg = manualAcceptedKg > 0 ? manualAcceptedKg : rowsAcceptedKg;
+      let fallbackAccepted = 0;
+      if (manualAcceptedKg > 0) {
+        fallbackAccepted = manualAcceptedKg;
+      } else if (rowsAcceptedKg > 0) {
+        fallbackAccepted = rowsAcceptedKg;
+      } else if (currentUser) {
+        const firstFlight = rows.find(r => r.flightNo)?.flightNo;
+        const assigned = getAssignedKgForUserOnFlight(currentUser.id, firstFlight);
+        if (assigned != null) fallbackAccepted = assigned;
+      }
+
+      const acceptedKg = fallbackAccepted;
       const distributedKg = manualDistributedKg > 0 ? manualDistributedKg : rowsDistributedKg;
 
-      const byFlight = {};
-      rows.forEach(r => {
-        const key = String(r.flightNo || '').trim().toLowerCase();
-        if (!key) return;
-        byFlight[key] = (byFlight[key] || 0) + (Number(r.acceptedKg) || 0);
-      });
-
-      let flightOverageKg = 0;
-      Object.entries(byFlight).forEach(([key, rowAccKg]) => {
-        const info = getFlightRemainingKg(key);
-        if (info) {
-          const leftAfterThis = info.remainingKg - rowAccKg;
-          if (leftAfterThis < 0) {
-            flightOverageKg += Math.abs(leftAfterThis);
-          }
-        }
-      });
-
       const excessDistributed = Math.max(0, distributedKg - acceptedKg);
-      const totalNeededFromBezKod = flightOverageKg + excessDistributed;
       const availableStock = Math.max(0, liveStockKg) + Math.max(0, bezKodInputKg);
-      const deductedFromBezKod = Math.min(availableStock, totalNeededFromBezKod);
+      const deductedFromBezKod = Math.min(availableStock, excessDistributed);
       const remainingStock = Math.max(0, availableStock - deductedFromBezKod);
-      const trashKg = Math.max(0, totalNeededFromBezKod - deductedFromBezKod);
+      const trashKg = Math.max(0, excessDistributed - deductedFromBezKod);
 
       return {
         acceptedKg,
         distributedKg,
-        flightOverageKg,
         excessDistributed,
-        totalNeededFromBezKod,
         deductedFromBezKod,
         remainingStock,
         trashKg
@@ -2242,23 +2390,22 @@
 
       const calc = computeReceiveBreakdown(rows, manAcc, manDist, bezKodInput, liveStock);
 
-      const bishkekPaid = parseFloat(document.getElementById('worker-bishkek-paid')?.value) || 0;
-      const cargoExp = parseFloat(document.getElementById('worker-cargo-expense')?.value) || 0;
-      const qorasuvKg = parseFloat(document.getElementById('worker-qorasuv-kg')?.value) || 0;
-      const qorasuvPaid = parseFloat(document.getElementById('worker-qorasuv-paid')?.value) || 0;
-      const qCalc = calcQorasuvBatch(calc.acceptedKg, bishkekPaid, cargoExp, qorasuvKg, qorasuvPaid);
+      if (isManagerUser(currentUser)) {
+        const bishkekPaid = parseFloat(document.getElementById('worker-bishkek-paid')?.value) || 0;
+        const cargoExp = parseFloat(document.getElementById('worker-cargo-expense')?.value) || 0;
+        const qorasuvKg = parseFloat(document.getElementById('worker-qorasuv-kg')?.value) || 0;
+        const qorasuvPaid = parseFloat(document.getElementById('worker-qorasuv-paid')?.value) || 0;
+        const qCalc = calcQorasuvBatch(calc.acceptedKg, bishkekPaid, cargoExp, qorasuvKg, qorasuvPaid);
 
-      const perKgEl = document.getElementById('qorasuv-per-kg-preview');
-      if (perKgEl) perKgEl.textContent = `${fmtNum(qCalc.totalBatchCost)} so‘m / ${fmtNum(qCalc.perKgCost)} so‘m/kg`;
+        const perKgEl = document.getElementById('qorasuv-per-kg-preview');
+        if (perKgEl) perKgEl.textContent = `${fmtNum(qCalc.totalBatchCost)} so‘m / ${fmtNum(qCalc.perKgCost)} so‘m/kg`;
 
-      const dueEl = document.getElementById('qorasuv-due-preview');
-      if (dueEl) dueEl.textContent = `${fmtNum(qCalc.qorasuvDue)} so‘m (Farq: ${fmtNum(qCalc.qorasuvDebt)} so‘m)`;
+        const dueEl = document.getElementById('qorasuv-due-preview');
+        if (dueEl) dueEl.textContent = `${fmtNum(qCalc.qorasuvDue)} so‘m (Farq: ${fmtNum(qCalc.qorasuvDebt)} so‘m)`;
+      }
 
       const sumEl = document.getElementById('worker-rec-kg-summary');
       if (sumEl) sumEl.textContent = `${fmtNum(calc.acceptedKg)} / ${fmtNum(calc.distributedKg)} kg`;
-
-      const overEl = document.getElementById('worker-rec-flight-overage-preview');
-      if (overEl) overEl.textContent = `${fmtNum(calc.flightOverageKg)} kg`;
 
       const bkEl = document.getElementById('worker-rec-bezkod-preview');
       if (bkEl) bkEl.textContent = `-${fmtNum(calc.deductedFromBezKod)} kg / Zaxira: ${fmtNum(calc.remainingStock)} kg`;
@@ -2272,8 +2419,8 @@
       const targetSel = emptySel || selects[selects.length - 1];
       if (targetSel) {
         targetSel.value = flightNo;
+        onWorkerRowFlightSelected(targetSel);
       }
-      updateWorkerReceivePreview();
       showToast(`Reys tanlandi: ${flightNo}`);
     };
 
@@ -2292,29 +2439,32 @@
       const liveStock = getWorkerStats(currentUser.id).liveBezKodStockKg;
       const calc = computeReceiveBreakdown(rows, manAcc, manDist, bezKodKg, liveStock);
 
-      const bishkekPaid = parseFloat(document.getElementById('worker-bishkek-paid')?.value) || 0;
-      const cargoExp = parseFloat(document.getElementById('worker-cargo-expense')?.value) || 0;
-      const qorasuvKg = parseFloat(document.getElementById('worker-qorasuv-kg')?.value) || 0;
-      const qorasuvPaid = parseFloat(document.getElementById('worker-qorasuv-paid')?.value) || 0;
+      if (isManagerUser(currentUser)) {
+        const bishkekPaid = parseFloat(document.getElementById('worker-bishkek-paid')?.value) || 0;
+        const cargoExp = parseFloat(document.getElementById('worker-cargo-expense')?.value) || 0;
+        const qorasuvKg = parseFloat(document.getElementById('worker-qorasuv-kg')?.value) || 0;
+        const qorasuvPaid = parseFloat(document.getElementById('worker-qorasuv-paid')?.value) || 0;
 
-      if (qorasuvKg > 0 || qorasuvPaid > 0 || bishkekPaid > 0 || cargoExp > 0) {
-        const qCalc = calcQorasuvBatch(calc.acceptedKg, bishkekPaid, cargoExp, qorasuvKg, qorasuvPaid);
-        state.qorasuvTransfers.unshift({
-          id: generateId('qorasuv'),
-          workerId: currentUser.id,
-          flightNo,
-          flights: selectedFlights,
-          totalKg: calc.acceptedKg,
-          bishkekPaid: qCalc.bishkek,
-          cargoExpense: qCalc.exp,
-          totalBatchCost: qCalc.totalBatchCost,
-          perKgCost: qCalc.perKgCost,
-          qorasuvKg: qCalc.qKg,
-          qorasuvDue: qCalc.qorasuvDue,
-          qorasuvPaid: qCalc.qPaid,
-          qorasuvDebt: qCalc.qorasuvDebt,
-          createdAt: Date.now()
-        });
+        if (qorasuvKg > 0 || qorasuvPaid > 0 || bishkekPaid > 0 || cargoExp > 0) {
+          const qCalc = calcQorasuvBatch(calc.acceptedKg, bishkekPaid, cargoExp, qorasuvKg, qorasuvPaid);
+          state.qorasuvTransfers.unshift({
+            id: generateId('qorasuv'),
+            workerId: currentUser.id,
+            targetBranch: 'Qorasuv',
+            flightNo,
+            flights: selectedFlights,
+            totalKg: calc.acceptedKg,
+            bishkekPaid: qCalc.bishkek,
+            cargoExpense: qCalc.exp,
+            totalBatchCost: qCalc.totalBatchCost,
+            perKgCost: qCalc.perKgCost,
+            qorasuvKg: qCalc.qKg,
+            qorasuvDue: qCalc.qorasuvDue,
+            qorasuvPaid: qCalc.qPaid,
+            qorasuvDebt: qCalc.qorasuvDebt,
+            createdAt: Date.now()
+          });
+        }
       }
 
       await saveCollectionItem('workerRecords', {
@@ -2324,7 +2474,6 @@
         distributedKg: calc.distributedKg,
         bezKodKg,
         bezKodDeducted: calc.deductedFromBezKod,
-        flightOverageDeducted: calc.flightOverageKg,
         totalSum,
         trashKg: calc.trashKg,
         items: rows
@@ -2342,26 +2491,30 @@
     window.handleWorkerExpense = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
-      const note = document.getElementById('worker-exp-note').value.trim();
-      const amount = parseFloat(document.getElementById('worker-exp-amount').value) || 0;
+      const noteEl = isManagerUser(currentUser) ? document.getElementById('worker-exp-note') : document.getElementById('rw-exp-note');
+      const amtEl = isManagerUser(currentUser) ? document.getElementById('worker-exp-amount') : document.getElementById('rw-exp-amount');
+      const note = noteEl?.value.trim() || '';
+      const amount = parseFloat(amtEl?.value) || 0;
       if (!note || amount <= 0) return;
 
       await saveCollectionItem('workerExpenses', { workerId: currentUser.id, note, amount });
-      document.getElementById('worker-exp-note').value = '';
-      document.getElementById('worker-exp-amount').value = '';
+      if (noteEl) noteEl.value = '';
+      if (amtEl) amtEl.value = '';
       showToast("Rasxod saqlandi");
     };
 
     window.handleWorkerHandover = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
-      const note = document.getElementById('worker-handover-note').value.trim() || "Xo‘jayinga topshirildi";
-      const amount = parseFloat(document.getElementById('worker-handover-amount').value) || 0;
+      const noteEl = isManagerUser(currentUser) ? document.getElementById('worker-handover-note') : document.getElementById('rw-handover-note');
+      const amtEl = isManagerUser(currentUser) ? document.getElementById('worker-handover-amount') : document.getElementById('rw-handover-amount');
+      const note = noteEl?.value.trim() || (isManagerUser(currentUser) ? "Xo‘jayinga topshirildi" : "Menejerga topshirildi");
+      const amount = parseFloat(amtEl?.value) || 0;
       if (amount <= 0) return;
 
       await saveCollectionItem('workerHandovers', { workerId: currentUser.id, note, amount });
-      document.getElementById('worker-handover-note').value = '';
-      document.getElementById('worker-handover-amount').value = '';
+      if (noteEl) noteEl.value = '';
+      if (amtEl) amtEl.value = '';
       showToast("Topshirilgan pul qayd etildi!");
     };
 
@@ -2582,6 +2735,22 @@
             <b class="text-blue-700">-${fmtNum(x.amount)} so‘m</b>
           </div>
         `).join('') : '<p class="text-slate-400 text-center py-4">Ma’lumot yo‘q</p>';
+      } else if (sectionKind === 'expenses') {
+        titleEl.textContent = "Rasxodlar istoriyasi";
+        bodyEl.innerHTML = st.exps.length ? st.exps.map(x => `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between">
+            <div><b class="text-slate-900 block">${x.note}</b><span class="text-[11px] text-slate-400">${fmtDate(x.createdAt)}</span></div>
+            <b class="text-rose-600">-${fmtNum(x.amount)} so‘m</b>
+          </div>
+        `).join('') : '<p class="text-slate-400 text-center py-4">Rasxod yo‘q</p>';
+      } else if (sectionKind === 'handovers') {
+        titleEl.textContent = "Menejerga topshirilgan pullar istoriyasi";
+        bodyEl.innerHTML = st.hands.length ? st.hands.map(x => `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between">
+            <div><b class="text-slate-900 block">${x.note}</b><span class="text-[11px] text-slate-400">${fmtDate(x.createdAt)}</span></div>
+            <b class="text-blue-700">${fmtNum(x.amount)} so‘m</b>
+          </div>
+        `).join('') : '<p class="text-slate-400 text-center py-4">Topshirilgan pul yo‘q</p>';
       }
 
       document.getElementById('info-detail-modal').classList.remove('hidden');
@@ -2598,7 +2767,7 @@
       const stats = getWorkerStats(workerId);
       const debtUsd = state.rates.kgs > 0 ? (stats.debt / state.rates.kgs) : 0;
 
-      document.getElementById('detail-worker-name').textContent = worker.name;
+      document.getElementById('detail-worker-name').textContent = `${worker.name} (${worker.branch || 'Bishkek'})`;
       document.getElementById('detail-worker-phone').textContent = worker.phone;
 
       const combinedFinance = [
@@ -2619,14 +2788,14 @@
         <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-2">
           <div class="flex items-center justify-between">
             <p class="text-xs text-slate-400">${i18n[currentLang].workerDebtLabel}</p>
-            ${stats.isPartner ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">SHERIK 50%</span>' : ''}
+            ${stats.isPartner ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">MENEJER 50%</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">ODDIY ISHCHI</span>'}
           </div>
           <p class="text-2xl font-extrabold">${fmtNum(stats.debt)} so‘m</p>
           <p class="text-xs text-slate-400">≈ ${fmtNum(debtUsd)} $</p>
           <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-xs">
             <div><span class="text-slate-400 block text-[10px]">${i18n[currentLang].totalIncomeShort}</span><b class="text-emerald-400">${fmtNum(stats.totalIncome)}</b></div>
-            <div><span class="text-slate-400 block text-[10px]">Men olgan</span><b class="text-amber-300">${fmtNum(stats.menPulSum)}</b></div>
-            <div><span class="text-slate-400 block text-[10px]">Akam olgan</span><b class="text-sky-300">${fmtNum(stats.akamPulSum)}</b></div>
+            <div><span class="text-slate-400 block text-[10px]">Rasxod / Men</span><b class="text-amber-300">${fmtNum(stats.totalExpenses + stats.menPulSum)}</b></div>
+            <div><span class="text-slate-400 block text-[10px]">Topshirilgan</span><b class="text-sky-300">${fmtNum(stats.totalHanded + stats.akamPulSum)}</b></div>
           </div>
           ${partnerBlock}
         </div>
@@ -2642,7 +2811,7 @@
           <h4 class="text-xs font-bold text-slate-900">Pul harakatlari istoriyasi</h4>
           ${combinedFinance.length ? combinedFinance.map(item => {
             const labelMap = {
-              handover: 'Xo‘jayinga',
+              handover: 'Topshirilgan',
               expense: 'Rasxod',
               men: 'Men olgan',
               akam: 'Akam olgan'
@@ -2699,7 +2868,9 @@
       const name = document.getElementById('new-worker-name').value.trim();
       const phone = normalizePhone(document.getElementById('new-worker-phone').value);
       const accessCode = document.getElementById('new-worker-code').value.trim() || '1234';
-      const isPartner = Boolean(document.getElementById('new-worker-is-partner')?.checked);
+      const roleType = document.getElementById('new-worker-role-type')?.value || 'worker';
+      const branch = document.getElementById('new-worker-branch')?.value || 'Bishkek';
+      const isPartner = roleType === 'manager';
       if (!name || !phone) return;
 
       const newWorker = {
@@ -2709,6 +2880,7 @@
         phone,
         accessCode,
         isPartner,
+        branch,
         createdAt: Date.now()
       };
       state.users.push(newWorker);
@@ -2717,18 +2889,17 @@
       document.getElementById('new-worker-name').value = '';
       document.getElementById('new-worker-phone').value = '';
       document.getElementById('new-worker-code').value = '';
-      const chk = document.getElementById('new-worker-is-partner');
-      if (chk) chk.checked = false;
-      showToast("Ishchi qo‘shildi va bazaga saqlandi!");
+      showToast("Foydalanuvchi qo‘shildi va bazaga saqlandi!");
     };
 
-    window.toggleWorkerPartnerStatus = async function(userId, checked) {
+    window.updateWorkerRoleAndBranch = async function(userId, roleType, branch) {
       const userObj = state.users.find(u => u.id === userId);
       if (!userObj) return;
-      userObj.isPartner = Boolean(checked);
+      if (roleType !== undefined) userObj.isPartner = (roleType === 'manager');
+      if (branch !== undefined) userObj.branch = branch;
       await saveSettings();
       renderManageWorkersList();
-      showToast(`${userObj.name}: ${userObj.isPartner ? 'Sherik (50% foyda)' : 'Oddiy ishchi'}`);
+      showToast(`${userObj.name}: ${userObj.isPartner ? 'Menejer (50%)' : 'Oddiy ishchi'} • ${userObj.branch || 'Bishkek'}`);
     };
 
     function renderManageWorkersList() {
@@ -2743,10 +2914,22 @@
             <input type="tel" id="edit-phone-${u.id}" value="${u.phone}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-blue-600" />
             <button onclick="saveWorkerPhone('${u.id}')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Saqlash</button>
           </div>
-          <label class="flex items-center gap-2 text-xs font-semibold text-purple-900 cursor-pointer pt-0.5">
-            <input type="checkbox" ${u.isPartner ? 'checked' : ''} onchange="toggleWorkerPartnerStatus('${u.id}', this.checked)" class="rounded border-slate-300 text-purple-600" />
-            <span>Sherik / Menejer (foydaning 50% ulushi)</span>
-          </label>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-0.5">Rol</label>
+              <select onchange="updateWorkerRoleAndBranch('${u.id}', this.value, undefined)" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none">
+                <option value="worker" ${!u.isPartner ? 'selected' : ''}>Oddiy ishchi</option>
+                <option value="manager" ${u.isPartner ? 'selected' : ''}>Menejer (50%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-0.5">Filial</label>
+              <select onchange="updateWorkerRoleAndBranch('${u.id}', undefined, this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none">
+                <option value="Bishkek" ${(u.branch || 'Bishkek') === 'Bishkek' ? 'selected' : ''}>Bishkek</option>
+                <option value="Qorasuv" ${u.branch === 'Qorasuv' ? 'selected' : ''}>Qorasuv</option>
+              </select>
+            </div>
+          </div>
         </div>
       `).join('');
     }
@@ -2871,20 +3054,21 @@
       cardsEl.innerHTML = workers.map(w => {
         const st = getWorkerStats(w.id);
         const debtUsd = state.rates.kgs > 0 ? (st.debt / state.rates.kgs) : 0;
-        const partnerTag = st.isPartner
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Sherik 50%</span>`
-          : '';
+        const roleTag = st.isPartner
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Menejer 50%</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${w.branch || 'Bishkek'}</span>`;
         return `
           <div onclick="openWorkerDetailModal('${w.id}')" class="bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-blue-300 shadow-xs active:scale-[0.99] transition-all cursor-pointer flex items-center justify-between">
             <div class="space-y-0.5">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-bold text-slate-900">${w.name}</span>
-                ${partnerTag}
+                ${roleTag}
                 <span class="text-[11px] text-slate-400">${w.phone}</span>
               </div>
               <p class="text-xs text-slate-500">Qabul: <b class="text-slate-700">${fmtNum(st.acceptedKg)} kg</b> • Tarqatilgan: <b class="text-emerald-600">${fmtNum(st.distributedKg)} kg</b></p>
-              <p class="text-[11px] text-slate-500">Men: <b>${fmtNum(st.menPulSum)}</b> • Akam: <b>${fmtNum(st.akamPulSum)}</b></p>
-              ${st.isPartner ? `<p class="text-[11px] text-purple-700 font-semibold">Sherik 50% foyda: ${fmtNum(st.partnerShareKgs)} so‘m</p>` : ''}
+              ${st.isPartner
+                ? `<p class="text-[11px] text-purple-700 font-semibold">Sherik 50% foyda: ${fmtNum(st.partnerShareKgs)} so‘m • Men/Akam: ${fmtNum(st.menPulSum + st.akamPulSum)}</p>`
+                : `<p class="text-[11px] text-slate-500">Rasxod: <b>${fmtNum(st.totalExpenses)}</b> • Topshirilgan: <b>${fmtNum(st.totalHanded)}</b></p>`}
             </div>
             <div class="text-right">
               <span class="text-[11px] font-medium text-slate-400 block">${i18n[currentLang].workerDebtLabel}</span>
@@ -2955,110 +3139,135 @@
 
     function renderWorkerDashboard() {
       if (!currentUser || currentUser.role !== 'worker') return;
+      applyWorkerRoleLayout();
+      const mgr = isManagerUser(currentUser);
       const st = getWorkerStats(currentUser.id);
-      const qSummary = getQorasuvSummaryForWorker(currentUser.id);
       const debtUsd = state.rates.kgs > 0 ? (st.debt / state.rates.kgs) : 0;
-
-      const partnerBadge = document.getElementById('worker-partner-badge');
-      const partnerBox = document.getElementById('worker-partner-profit-box');
-      if (partnerBadge) partnerBadge.classList.toggle('hidden', !st.isPartner);
-      if (partnerBox) {
-        partnerBox.classList.toggle('hidden', !st.isPartner);
-        const shareEl = document.getElementById('worker-stat-partner-share');
-        if (shareEl) shareEl.textContent = `${fmtNum(st.partnerShareKgs)} so‘m`;
-      }
 
       document.getElementById('worker-stat-debt').textContent = `${fmtNum(st.debt)} so‘m`;
       document.getElementById('worker-stat-debt-usd').textContent = `≈ ${fmtNum(debtUsd)} $`;
       document.getElementById('worker-stat-income').textContent = fmtNum(st.totalIncome);
-      document.getElementById('worker-stat-men-pul').textContent = fmtNum(st.menPulSum);
-      document.getElementById('worker-stat-akam-pul').textContent = fmtNum(st.akamPulSum);
+
+      if (mgr) {
+        document.getElementById('worker-stat-men-pul').textContent = fmtNum(st.menPulSum);
+        document.getElementById('worker-stat-akam-pul').textContent = fmtNum(st.akamPulSum);
+        const shareEl = document.getElementById('worker-stat-partner-share');
+        if (shareEl) shareEl.textContent = `${fmtNum(st.partnerShareKgs)} so‘m`;
+
+        const qSummary = getQorasuvSummaryForWorker(currentUser.id);
+        const qBadge = document.getElementById('qorasuv-debt-badge');
+        if (qBadge) {
+          qBadge.textContent = qSummary.netDebt >= 0
+            ? `Qorasuv qarzi: ${fmtNum(qSummary.netDebt)} so‘m`
+            : `Ortiqcha to‘langan: ${fmtNum(Math.abs(qSummary.netDebt))} so‘m`;
+          qBadge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+            qSummary.netDebt > 0
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          }`;
+        }
+        document.getElementById('qorasuv-dash-kg').textContent = `${fmtNum(qSummary.totalKg)} kg`;
+        document.getElementById('qorasuv-dash-due').textContent = `${fmtNum(qSummary.totalDue)} so‘m`;
+        document.getElementById('qorasuv-dash-paid').textContent = `${fmtNum(qSummary.totalPaid)} so‘m`;
+        const qBreakEl = document.getElementById('qorasuv-flight-breakdown');
+        if (qBreakEl) {
+          qBreakEl.innerHTML = qSummary.byFlightList.length
+            ? qSummary.byFlightList.map(bf => `
+                <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                  <span>Reys: <b>${bf.label}</b> — berilgan: <b>${fmtNum(bf.kg)} kg</b></span>
+                  <span class="font-bold text-indigo-900">Qarz: ${fmtNum(bf.due - bf.paid)} so‘m</span>
+                </div>
+              `).join('')
+            : '<p class="text-[11px] text-slate-400 text-center">Qorasuvga berilgan yuk kiritilmagan</p>';
+        }
+      } else {
+        document.getElementById('worker-stat-men-pul').textContent = fmtNum(st.totalExpenses);
+        document.getElementById('worker-stat-akam-pul').textContent = fmtNum(st.totalHanded);
+      }
 
       document.getElementById('worker-stat-accepted').textContent = `${fmtNum(st.acceptedKg)} kg`;
       document.getElementById('worker-stat-distributed').textContent = `${fmtNum(st.distributedKg)} kg`;
       document.getElementById('worker-stat-bezkod').textContent = `${fmtNum(st.bezKodKg)} kg`;
       document.getElementById('worker-stat-trash').textContent = `${fmtNum(st.trashKg)} kg`;
 
-      // Qorasuv dashboard block
-      const qBadge = document.getElementById('qorasuv-debt-badge');
-      if (qBadge) {
-        qBadge.textContent = qSummary.netDebt >= 0
-          ? `Qorasuv qarzi: ${fmtNum(qSummary.netDebt)} so‘m`
-          : `Ortiqcha to‘langan: ${fmtNum(Math.abs(qSummary.netDebt))} so‘m`;
-        qBadge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${
-          qSummary.netDebt > 0
-            ? 'bg-rose-50 text-rose-700 border-rose-200'
-            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-        }`;
-      }
-      const qKgEl = document.getElementById('qorasuv-dash-kg');
-      const qDueEl = document.getElementById('qorasuv-dash-due');
-      const qPaidEl = document.getElementById('qorasuv-dash-paid');
-      const qBreakEl = document.getElementById('qorasuv-flight-breakdown');
-      if (qKgEl) qKgEl.textContent = `${fmtNum(qSummary.totalKg)} kg`;
-      if (qDueEl) qDueEl.textContent = `${fmtNum(qSummary.totalDue)} so‘m`;
-      if (qPaidEl) qPaidEl.textContent = `${fmtNum(qSummary.totalPaid)} so‘m`;
-      if (qBreakEl) {
-        qBreakEl.innerHTML = qSummary.byFlightList.length
-          ? qSummary.byFlightList.map(bf => `
-              <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
-                <span>Reys: <b>${bf.label}</b> — berilgan: <b>${fmtNum(bf.kg)} kg</b></span>
-                <span class="font-bold text-indigo-900">Qarz: ${fmtNum(bf.due - bf.paid)} so‘m</span>
-              </div>
-            `).join('')
-          : '<p class="text-[11px] text-slate-400 text-center">Qorasuvga berilgan yuk kiritilmagan</p>';
-      }
-
+      const histTitle = document.getElementById('worker-dash-history-title');
       const histEl = document.getElementById('worker-dash-history');
-      const combined = [
-        ...st.menList.map(x => ({ ...x, kind: 'men' })),
-        ...st.akamList.map(x => ({ ...x, kind: 'akam' }))
-      ].sort((a, b) => b.createdAt - a.createdAt);
 
-      if (!combined.length) {
-        histEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">${i18n[currentLang].noDataYet}</p>`;
-        return;
-      }
+      if (mgr) {
+        if (histTitle) histTitle.textContent = "Men olgan / Akam olgan pullar istoriyasi";
+        const combined = [
+          ...st.menList.map(x => ({ ...x, kind: 'men' })),
+          ...st.akamList.map(x => ({ ...x, kind: 'akam' }))
+        ].sort((a, b) => b.createdAt - a.createdAt);
 
-      histEl.innerHTML = combined.map(item => `
-        <div class="flex items-center justify-between text-xs py-2 border-b border-slate-100 last:border-0">
-          <div>
-            <span class="font-bold ${item.kind === 'men' ? 'text-amber-700' : 'text-blue-700'}">${item.kind === 'men' ? 'Men olgan' : 'Akam olgan'}:</span>
-            <span class="text-slate-700">${item.note}</span>
-            <span class="text-[10px] text-slate-400 ml-1">${fmtDate(item.createdAt)}</span>
+        if (!combined.length) {
+          histEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">${i18n[currentLang].noDataYet}</p>`;
+          return;
+        }
+        histEl.innerHTML = combined.map(item => `
+          <div class="flex items-center justify-between text-xs py-2 border-b border-slate-100 last:border-0">
+            <div>
+              <span class="font-bold ${item.kind === 'men' ? 'text-amber-700' : 'text-blue-700'}">${item.kind === 'men' ? 'Men olgan' : 'Akam olgan'}:</span>
+              <span class="text-slate-700">${item.note}</span>
+              <span class="text-[10px] text-slate-400 ml-1">${fmtDate(item.createdAt)}</span>
+            </div>
+            <span class="font-bold ${item.kind === 'men' ? 'text-amber-700' : 'text-blue-700'}">-${fmtNum(item.amount)} so‘m</span>
           </div>
-          <span class="font-bold ${item.kind === 'men' ? 'text-amber-700' : 'text-blue-700'}">-${fmtNum(item.amount)} so‘m</span>
-        </div>
-      `).join('');
+        `).join('');
+      } else {
+        if (histTitle) histTitle.textContent = "Rasxod va menejerga topshirilgan pullar istoriyasi";
+        const combined = [
+          ...st.exps.map(x => ({ ...x, kind: 'expense' })),
+          ...st.hands.map(x => ({ ...x, kind: 'handover' }))
+        ].sort((a, b) => b.createdAt - a.createdAt);
+
+        if (!combined.length) {
+          histEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">${i18n[currentLang].noDataYet}</p>`;
+          return;
+        }
+        histEl.innerHTML = combined.map(item => `
+          <div class="flex items-center justify-between text-xs py-2 border-b border-slate-100 last:border-0">
+            <div>
+              <span class="font-bold ${item.kind === 'handover' ? 'text-blue-600' : 'text-rose-600'}">${item.kind === 'handover' ? 'Menejerga' : 'Rasxod'}:</span>
+              <span class="text-slate-700">${item.note}</span>
+              <span class="text-[10px] text-slate-400 ml-1">${fmtDate(item.createdAt)}</span>
+            </div>
+            <span class="font-bold ${item.kind === 'handover' ? 'text-blue-700' : 'text-rose-700'}">${item.kind === 'handover' ? '' : '-'}${fmtNum(item.amount)} so‘m</span>
+          </div>
+        `).join('');
+      }
     }
 
     function renderWorkerReceiveTab() {
       if (!currentUser || currentUser.role !== 'worker') return;
+      applyWorkerRoleLayout();
       refreshWorkerFlightSelects();
 
-      const countBadge = document.getElementById('worker-flights-count-badge');
-      if (countBadge) countBadge.textContent = String(state.adminFlights.length);
+      if (isManagerUser(currentUser)) {
+        const countBadge = document.getElementById('worker-flights-count-badge');
+        if (countBadge) countBadge.textContent = String(state.adminFlights.length);
 
-      const incEl = document.getElementById('worker-incoming-flights');
-      if (!state.adminFlights.length) {
-        incEl.innerHTML = `<p class="text-xs text-blue-700/70">${i18n[currentLang].noIncomingFlights}</p>`;
-      } else {
-        incEl.innerHTML = state.adminFlights.map(f => {
-          const q = getFlightRemainingKg(f.flightNo);
-          const remStr = q ? `Qoldiq: ${fmtNum(q.remainingKg)} kg` : `${fmtNum(f.kg)} kg`;
-          const isRec = f.status === 'received';
-          return `
-            <div onclick="selectIncomingFlight('${f.flightNo.replace(/'/g, "\\'")}')" class="w-full bg-white hover:bg-blue-100/60 border border-blue-200 px-3 py-2 rounded-xl flex items-center justify-between cursor-pointer transition-all text-xs">
-              <div>
-                <span class="font-bold text-blue-950">${f.flightNo}</span>
-                <span class="text-slate-500 ml-1.5">${fmtNum(f.kg)} kg • ${remStr}</span>
+        const incEl = document.getElementById('worker-incoming-flights');
+        if (!state.adminFlights.length) {
+          incEl.innerHTML = `<p class="text-xs text-blue-700/70">${i18n[currentLang].noIncomingFlights}</p>`;
+        } else {
+          incEl.innerHTML = state.adminFlights.map(f => {
+            const q = getFlightRemainingKg(f.flightNo);
+            const remStr = q ? `Qoldiq: ${fmtNum(q.remainingKg)} kg` : `${fmtNum(f.kg)} kg`;
+            const isRec = f.status === 'received';
+            return `
+              <div onclick="selectIncomingFlight('${f.flightNo.replace(/'/g, "\\'")}')" class="w-full bg-white hover:bg-blue-100/60 border border-blue-200 px-3 py-2 rounded-xl flex items-center justify-between cursor-pointer transition-all text-xs">
+                <div>
+                  <span class="font-bold text-blue-950">${f.flightNo}</span>
+                  <span class="text-slate-500 ml-1.5">${fmtNum(f.kg)} kg • ${remStr}</span>
+                </div>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isRec ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${isRec ? 'Qabul qilindi' : 'Yo‘lda'}
+                </span>
               </div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isRec ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${isRec ? 'Qabul qilindi' : 'Yo‘lda'}
-              </span>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
       const st = getWorkerStats(currentUser.id);
