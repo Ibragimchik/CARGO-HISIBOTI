@@ -299,7 +299,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900" data-i18n="newFlightTitle">Yangi reys jo‘natish</h3>
-              <p class="text-[10px] text-slate-500">Shu yerdan kiriting — 3-varoq avtomatik to‘ldiriladi, menejerga faqat kg ko‘rinadi</p>
+              <p class="text-[10px] text-slate-500">Har bir qator alohida reys bo‘lib saqlanadi — 3-varoq avtomatik to‘ldiriladi</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="admin-flight-edit-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">TAHRIR</span>
@@ -314,7 +314,7 @@
 
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold text-slate-700">Reys qatorlari (ketma-ket)</label>
+                <label class="block text-xs font-semibold text-slate-700">Reys qatorlari (har biri alohida reys)</label>
                 <button type="button" onclick="addAdminFlightItemRow()" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Tovar qo‘shish</span>
@@ -989,9 +989,9 @@
     let editingWorkerRecordId = null;
     let editingAdminFlightId = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v17';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v17';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v17';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v18';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v18';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v18';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -1099,8 +1099,8 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
-          || localStorage.getItem('kargo_hisobot_local_state_v16')
-          || localStorage.getItem('kargo_hisobot_local_state_v15');
+          || localStorage.getItem('kargo_hisobot_local_state_v17')
+          || localStorage.getItem('kargo_hisobot_local_state_v16');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -1453,8 +1453,8 @@
     }
 
     async function saveCollectionItem(colName, item) {
-      const id = generateId(colName);
-      const createdAt = Date.now();
+      const id = item.id || generateId(colName);
+      const createdAt = item.createdAt || Date.now();
       const payload = { ...item, id, createdAt };
 
       if (colName === 'adminFlights') {
@@ -1566,7 +1566,6 @@
       }
     }
 
-    // Direct "Qabul qilindi" button by Admin for a flight
     window.markAdminFlightReceived = async function(flightId) {
       const f = state.adminFlights.find(x => x.id === flightId);
       if (!f) return;
@@ -1889,7 +1888,7 @@
       showToast("Kurslar va valyuta saqlandi");
     };
 
-    // --- 8. UNIFIED ADMIN FLIGHT DISPATCH (WITH PER-ROW UPAKOVKA) & EDIT MODE ---
+    // --- 8. UNIFIED ADMIN FLIGHT DISPATCH (SPLITS EACH ROW INTO ITS OWN SEPARATE FLIGHT ENTRY) ---
     function syncAdminFlightEditUi() {
       const badge = document.getElementById('admin-flight-edit-badge');
       const btn = document.getElementById('admin-flight-submit-btn');
@@ -1917,28 +1916,22 @@
       switchTab('tab2');
 
       document.getElementById('admin-flight-no').value = f.flightNo || '';
+      document.getElementById('admin-flight-pack').value = '';
 
       const container = document.getElementById('admin-flight-items-container');
-      const hasRowPack = Array.isArray(f.items) && f.items.some(it => Number(it.packing) > 0);
       const curr = getBaseCurrency();
-      const extraPackVal = hasRowPack
-        ? 0
-        : (f.packUsd != null ? fromUsd(f.packUsd, curr) : (f.packExpense || 0));
-      document.getElementById('admin-flight-pack').value = extraPackVal || '';
+      const rowPack = f.packUsd != null ? fromUsd(f.packUsd, curr) : (f.packExpense || 0);
+      const rowBuy = f.buyPrice || 0;
+      const rowSell = f.sellPrice || f.price || 0;
 
-      const items = Array.isArray(f.items) && f.items.length
-        ? f.items
-        : [{ flightNo: f.flightNo, kg: f.kg, buyPrice: f.buyPrice || 0, sellPrice: f.sellPrice || f.price || 0, packing: 0 }];
-
-      container.innerHTML = items.map((it, idx) => createAdminFlightRowHtml(idx, it.flightNo || f.flightNo || '')).join('');
-      const rowEls = Array.from(container.querySelectorAll('.admin-flight-row'));
-      rowEls.forEach((rowEl, idx) => {
-        const it = items[idx] || {};
-        if (it.kg) rowEl.querySelector('[data-field="kg"]').value = it.kg;
-        if (it.buyPrice) rowEl.querySelector('[data-field="buyPrice"]').value = it.buyPrice;
-        if (it.sellPrice || it.price) rowEl.querySelector('[data-field="sellPrice"]').value = it.sellPrice || it.price;
-        if (it.packing) rowEl.querySelector('[data-field="packing"]').value = it.packing;
-      });
+      container.innerHTML = createAdminFlightRowHtml(0, f.flightNo || '');
+      const rowEl = container.querySelector('.admin-flight-row');
+      if (rowEl) {
+        if (f.kg) rowEl.querySelector('[data-field="kg"]').value = f.kg;
+        if (rowBuy) rowEl.querySelector('[data-field="buyPrice"]').value = rowBuy;
+        if (rowSell) rowEl.querySelector('[data-field="sellPrice"]').value = rowSell;
+        if (rowPack) rowEl.querySelector('[data-field="packing"]').value = rowPack;
+      }
 
       updateAdminFlightPreview();
       lucide.createIcons();
@@ -2078,55 +2071,68 @@
       const mainFlightNo = document.getElementById('admin-flight-no').value.trim();
       const rows = readAdminFlightRows();
       const extraPackExpense = parseFloat(document.getElementById('admin-flight-pack').value) || 0;
-      const rowsPackSum = rows.reduce((s, r) => s + (Number(r.packing) || 0), 0);
-      const packExpense = rowsPackSum + extraPackExpense;
 
-      const totalKg = rows.reduce((s, r) => s + r.kg, 0);
-      const sellSum = rows.reduce((s, r) => s + (r.kg * r.sellPrice), 0);
-      const buySum = rows.reduce((s, r) => s + (r.kg * r.buyPrice), 0);
-      const total = sellSum + packExpense;
-      const chinaProfit = total - buySum;
-      const flightNo = rows[0]?.flightNo || mainFlightNo;
-
-      if (!flightNo || totalKg <= 0 || total <= 0) return showToast("Reys raqami, kg va narxni kiriting!");
+      if (!rows.length) return showToast("Reys raqami, kg va narxni kiriting!");
 
       const wasEditingId = editingAdminFlightId;
+      let preservedId = null;
+      let preservedCreatedAt = null;
       if (wasEditingId) {
+        const oldF = state.adminFlights.find(x => x.id === wasEditingId);
+        preservedId = oldF?.id || null;
+        preservedCreatedAt = oldF?.createdAt || null;
         await deleteCollectionItem('adminFlights', wasEditingId);
         editingAdminFlightId = null;
         syncAdminFlightEditUi();
       }
 
       const curr = getBaseCurrency();
-      const totalUsd = toUsd(total, curr);
-      const packUsd = toUsd(packExpense, curr);
-      const buyUsd = toUsd(buySum, curr);
-      const chinaProfitUsd = totalUsd - buyUsd;
-      const avgSellPrice = totalKg > 0 ? sellSum / totalKg : 0;
-      const avgBuyPrice = totalKg > 0 ? buySum / totalKg : 0;
+      const totalAllKg = rows.reduce((s, r) => s + (Number(r.kg) || 0), 0);
 
-      await saveCollectionItem('adminFlights', {
-        flightNo,
-        kg: totalKg,
-        buyPrice: avgBuyPrice,
-        sellPrice: avgSellPrice,
-        price: curr === 'CNY' ? avgSellPrice : fromUsd(toUsd(avgSellPrice, curr), 'CNY'),
-        packExpense: curr === 'CNY' ? packExpense : fromUsd(packUsd, 'CNY'),
-        total: curr === 'CNY' ? total : fromUsd(totalUsd, 'CNY'),
-        totalUsd,
-        packUsd,
-        buyUsd,
-        chinaProfitUsd,
-        items: rows,
-        status: 'in_transit',
-        currency: curr
-      });
+      // Save each row as its own separate flight record so flights stay separated
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const rFlightNo = r.flightNo || mainFlightNo;
+        if (!rFlightNo || r.kg <= 0) continue;
+
+        const shareOfExtraPack = totalAllKg > 0
+          ? extraPackExpense * (r.kg / totalAllKg)
+          : (i === 0 ? extraPackExpense : 0);
+        const rowPack = (Number(r.packing) || 0) + shareOfExtraPack;
+        const sellSum = r.kg * r.sellPrice;
+        const buySum = r.kg * r.buyPrice;
+        const total = sellSum + rowPack;
+
+        const totalUsd = toUsd(total, curr);
+        const packUsd = toUsd(rowPack, curr);
+        const buyUsd = toUsd(buySum, curr);
+        const chinaProfitUsd = totalUsd - buyUsd;
+
+        await saveCollectionItem('adminFlights', {
+          ...(i === 0 && preservedId ? { id: preservedId } : {}),
+          ...(i === 0 && preservedCreatedAt ? { createdAt: preservedCreatedAt } : {}),
+          flightNo: rFlightNo,
+          kg: r.kg,
+          buyPrice: r.buyPrice,
+          sellPrice: r.sellPrice,
+          price: curr === 'CNY' ? r.sellPrice : fromUsd(toUsd(r.sellPrice, curr), 'CNY'),
+          packExpense: curr === 'CNY' ? rowPack : fromUsd(packUsd, 'CNY'),
+          total: curr === 'CNY' ? total : fromUsd(totalUsd, 'CNY'),
+          totalUsd,
+          packUsd,
+          buyUsd,
+          chinaProfitUsd,
+          items: [{ ...r, flightNo: rFlightNo, packing: rowPack }],
+          status: 'in_transit',
+          currency: curr
+        });
+      }
 
       document.getElementById('admin-flight-no').value = '';
       document.getElementById('admin-flight-pack').value = '';
       document.getElementById('admin-flight-items-container').innerHTML = createAdminFlightRowHtml(0, '');
       updateAdminFlightPreview();
-      showToast(wasEditingId ? "Reys tahriri saqlandi!" : "Reys jo‘natildi va 3-varoqqa yozildi!");
+      showToast(wasEditingId ? "Reys tahriri saqlandi!" : `${rows.length} ta reys alohida saqlandi!`);
     };
 
     window.deleteAdminFlight = async function(id) {
