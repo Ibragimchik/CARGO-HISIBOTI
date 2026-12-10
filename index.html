@@ -989,9 +989,9 @@
     let editingWorkerRecordId = null;
     let editingAdminFlightId = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v19';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v19';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v19';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v20';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v20';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v20';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -1100,8 +1100,8 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
-          || localStorage.getItem('kargo_hisobot_local_state_v18')
-          || localStorage.getItem('kargo_hisobot_local_state_v17');
+          || localStorage.getItem('kargo_hisobot_local_state_v19')
+          || localStorage.getItem('kargo_hisobot_local_state_v18');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -3557,13 +3557,13 @@
             detEl.textContent = "Menejer tovar kirgizib, siz qabul qilganingizdan keyin hisoblanadi";
           }
         } else {
-          const dueToManager = st.totalIncome;
+          const dueToManager = Math.max(0, st.totalIncome - st.totalHanded);
           if (setEl) {
             setEl.textContent = `Menejerga: ${fmtNum(dueToManager)} so‘m`;
             setEl.className = "text-indigo-900 font-extrabold";
           }
           if (detEl) {
-            detEl.textContent = `Menejer kiritgan tovar summasi: ${fmtNum(dueToManager)} so‘m`;
+            detEl.textContent = `Menejer kiritgan tovar summasi: ${fmtNum(st.totalIncome)} so‘m • Topshirilgan: ${fmtNum(st.totalHanded)} so‘m`;
           }
         }
       }
