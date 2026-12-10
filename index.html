@@ -989,9 +989,9 @@
     let editingWorkerRecordId = null;
     let editingAdminFlightId = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v21';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v21';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v21';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v23';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v23';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v23';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -1100,8 +1100,8 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
-          || localStorage.getItem('kargo_hisobot_local_state_v20')
-          || localStorage.getItem('kargo_hisobot_local_state_v19');
+          || localStorage.getItem('kargo_hisobot_local_state_v21')
+          || localStorage.getItem('kargo_hisobot_local_state_v20');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -1188,7 +1188,6 @@
       showToast("PIN-kod saqlandi!");
     };
 
-    // --- 3. AUTOMATIC SYNC ENGINE ---
     function updateSyncStatus(connected, labelText) {
       const indicator = document.getElementById('sync-indicator');
       const dot = document.getElementById('sync-dot');
@@ -2224,37 +2223,36 @@
       return toUsd(kgsProfit, 'KGS');
     }
 
-    // Returns flights & kg allocated by manager to a regular worker's branch (e.g. Qorasuv)
     function getAllocatedFlightsForRegularWorker(userId) {
       const user = state.users.find(u => u.id === userId);
       if (!user || isManagerUser(user)) return [];
       const userBranch = String(user.branch || '').trim().toLowerCase();
       const delQ = new Set(state.deletedQorasuvIds || []);
-
-      const matchingTransfers = (state.qorasuvTransfers || []).filter(q => {
-        if (delQ.has(q.id)) return false;
-        const qBranch = String(q.targetBranch || 'Qorasuv').trim().toLowerCase();
-        return userBranch && qBranch === userBranch && (Number(q.qorasuvKg) || 0) > 0;
-      });
-
-      if (!matchingTransfers.length) return [];
+      const delRecSet = new Set(state.deletedWorkerRecordIds || []);
 
       const byFlight = new Map();
-      matchingTransfers.forEach(q => {
+
+      (state.qorasuvTransfers || []).forEach(q => {
+        if (delQ.has(q.id)) return;
+        const qBranch = String(q.targetBranch || 'Qorasuv').trim().toLowerCase();
+        const qKg = Number(q.qorasuvKg) || 0;
+        if (qKg <= 0) return;
+        if (userBranch && qBranch && userBranch !== qBranch) return;
+
         const flightsArr = Array.isArray(q.flights) && q.flights.length
           ? q.flights
           : String(q.flightNo || '').split('+').map(s => s.trim()).filter(Boolean);
         const fNo = (flightsArr[0] || q.flightNo || 'Qorasuv yuk').trim();
         const key = fNo.toLowerCase();
         const prev = byFlight.get(key) || { flightNo: fNo, allocatedKg: 0 };
-        prev.allocatedKg += Number(q.qorasuvKg) || 0;
+        prev.allocatedKg += qKg;
         byFlight.set(key, prev);
       });
 
       const result = [];
       byFlight.forEach((entry, key) => {
         const alreadyAcceptedByWorker = (state.workerRecords || [])
-          .filter(wr => wr.workerId === userId && String(wr.flightNo || '').trim().toLowerCase() === key)
+          .filter(wr => !delRecSet.has(wr.id) && wr.workerId === userId && String(wr.flightNo || '').trim().toLowerCase() === key)
           .reduce((s, wr) => s + (Number(wr.acceptedKg) || 0), 0);
         const remainingKg = Math.max(0, entry.allocatedKg - alreadyAcceptedByWorker);
         if (remainingKg > 0) {
@@ -2341,7 +2339,7 @@
       return false;
     }
 
-    // --- 9. WORKER / MANAGER ACTIONS & LAST-ONLY EDIT MODE ---
+    // --- 9. WORKER / MANAGER ACTIONS & LAST-ONLY EDIT/DELETE MODE ---
     function syncWorkerEditModeUi() {
       const badge = document.getElementById('worker-edit-mode-badge');
       const submitBtn = document.getElementById('worker-receive-submit-btn');
@@ -2407,6 +2405,15 @@
       updateWorkerReceivePreview();
       lucide.createIcons();
       showToast("Oxirgi reys tahrirlash rejimi yoqildi");
+    };
+
+    window.deleteLastWorkerRecord = async function(recordId) {
+      if (!currentUser || !isManagerUser(currentUser)) return;
+      const st = getWorkerStats(currentUser.id);
+      const latestRec = st.recs[0];
+      if (!latestRec || latestRec.id !== recordId) return;
+      await deleteCollectionItem('workerRecords', recordId);
+      showToast("Oxirgi reys o‘chirildi");
     };
 
     window.handleMenOlganPul = async function(e) {
@@ -2571,9 +2578,10 @@
 
       const totalBatchCost = bishkek + exp;
       const perKgCost = kg > 0 ? (totalBatchCost / kg) : 0;
-      const qorasuvDue = qKg * perKgCost;
-      const qorasuvDebt = qorasuvDue - qPaid;
-      return { kg, bishkek, exp, qKg, qPaid, totalBatchCost, perKgCost, qorasuvDue, qorasuvDebt };
+      const hasMoney = totalBatchCost > 0 || qPaid > 0;
+      const qorasuvDue = hasMoney ? (qKg * perKgCost) : 0;
+      const qorasuvDebt = hasMoney ? (qorasuvDue - qPaid) : 0;
+      return { kg, bishkek, exp, qKg, qPaid, totalBatchCost, perKgCost, qorasuvDue, qorasuvDebt, hasMoney };
     }
 
     function getQorasuvSummaryForWorker(workerId) {
@@ -3519,13 +3527,13 @@
         const qSummary = getQorasuvSummaryForWorker(currentUser.id);
         const qBadge = document.getElementById('qorasuv-debt-badge');
         if (qBadge) {
-          qBadge.textContent = qSummary.netDebt >= 0
+          qBadge.textContent = qSummary.netDebt > 0
             ? `Qorasuv qarzi: ${fmtNum(qSummary.netDebt)} so‘m`
-            : `Ortiqcha to‘langan: ${fmtNum(Math.abs(qSummary.netDebt))} so‘m`;
+            : `Qorasuv qarzi: 0 so‘m`;
           qBadge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${
             qSummary.netDebt > 0
               ? 'bg-rose-50 text-rose-700 border-rose-200'
-              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : 'bg-indigo-50 text-indigo-700 border-indigo-200'
           }`;
         }
         document.getElementById('qorasuv-dash-kg').textContent = `${fmtNum(qSummary.totalKg)} kg`;
@@ -3668,16 +3676,15 @@
         return;
       }
 
-      const latestRecordId = st.recs[0]?.id;
-      histEl.innerHTML = st.recs.map(r => {
-        const canEditLast = mgr && r.id === latestRecordId;
+      histEl.innerHTML = st.recs.map((r, idx) => {
+        const isLast = mgr && idx === 0;
         return `
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs space-y-1.5">
             <div class="flex items-center justify-between gap-2 font-bold">
               <span class="text-slate-900">Reys: ${r.flightNo}</span>
               <div class="flex items-center gap-1.5">
                 <span class="text-emerald-700">${fmtNum(r.totalSum)} so‘m</span>
-                ${canEditLast ? `<button type="button" onclick="startEditWorkerRecord('${r.id}')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold">Tahrirlash</button>` : ''}
+                ${isLast ? `<button type="button" onclick="startEditWorkerRecord('${r.id}')" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold">Tahrirlash</button><button type="button" onclick="deleteLastWorkerRecord('${r.id}')" class="px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold">O‘chirish</button>` : ''}
               </div>
             </div>
             <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-3">
