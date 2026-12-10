@@ -281,7 +281,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: UNIFIED FLIGHT DISPATCH (WITH PER-ROW UPAKOVKA) -->
+      <!-- TAB 2: UNIFIED FLIGHT DISPATCH -->
       <section id="admin-tab-send" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
           <div class="flex items-center justify-between">
@@ -989,9 +989,9 @@
     let editingWorkerRecordId = null;
     let editingAdminFlightId = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v20';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v20';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v20';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v21';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v21';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v21';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -1100,8 +1100,8 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
-          || localStorage.getItem('kargo_hisobot_local_state_v19')
-          || localStorage.getItem('kargo_hisobot_local_state_v18');
+          || localStorage.getItem('kargo_hisobot_local_state_v20')
+          || localStorage.getItem('kargo_hisobot_local_state_v19');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -2224,46 +2224,49 @@
       return toUsd(kgsProfit, 'KGS');
     }
 
-    function getPrimaryAllocatedFlightForRegularWorker(userId) {
+    // Returns flights & kg allocated by manager to a regular worker's branch (e.g. Qorasuv)
+    function getAllocatedFlightsForRegularWorker(userId) {
       const user = state.users.find(u => u.id === userId);
-      if (!user || isManagerUser(user)) return null;
+      if (!user || isManagerUser(user)) return [];
       const userBranch = String(user.branch || '').trim().toLowerCase();
       const delQ = new Set(state.deletedQorasuvIds || []);
 
       const matchingTransfers = (state.qorasuvTransfers || []).filter(q => {
         if (delQ.has(q.id)) return false;
         const qBranch = String(q.targetBranch || 'Qorasuv').trim().toLowerCase();
-        return userBranch && qBranch === userBranch;
+        return userBranch && qBranch === userBranch && (Number(q.qorasuvKg) || 0) > 0;
       });
 
-      if (!matchingTransfers.length) return null;
+      if (!matchingTransfers.length) return [];
 
-      const latest = matchingTransfers[0];
-      const flightsArr = Array.isArray(latest.flights) && latest.flights.length
-        ? latest.flights
-        : String(latest.flightNo || '').split('+').map(s => s.trim()).filter(Boolean);
-      const primaryFlightNo = flightsArr[0] || '';
-      if (!primaryFlightNo) return null;
+      const byFlight = new Map();
+      matchingTransfers.forEach(q => {
+        const flightsArr = Array.isArray(q.flights) && q.flights.length
+          ? q.flights
+          : String(q.flightNo || '').split('+').map(s => s.trim()).filter(Boolean);
+        const fNo = (flightsArr[0] || q.flightNo || 'Qorasuv yuk').trim();
+        const key = fNo.toLowerCase();
+        const prev = byFlight.get(key) || { flightNo: fNo, allocatedKg: 0 };
+        prev.allocatedKg += Number(q.qorasuvKg) || 0;
+        byFlight.set(key, prev);
+      });
 
-      const totalAllocatedKg = matchingTransfers
-        .filter(q => {
-          const fArr = Array.isArray(q.flights) && q.flights.length
-            ? q.flights
-            : String(q.flightNo || '').split('+').map(s => s.trim()).filter(Boolean);
-          return String(fArr[0] || '').trim().toLowerCase() === primaryFlightNo.toLowerCase();
-        })
-        .reduce((s, q) => s + (Number(q.qorasuvKg) || 0), 0);
+      const result = [];
+      byFlight.forEach((entry, key) => {
+        const alreadyAcceptedByWorker = (state.workerRecords || [])
+          .filter(wr => wr.workerId === userId && String(wr.flightNo || '').trim().toLowerCase() === key)
+          .reduce((s, wr) => s + (Number(wr.acceptedKg) || 0), 0);
+        const remainingKg = Math.max(0, entry.allocatedKg - alreadyAcceptedByWorker);
+        if (remainingKg > 0) {
+          result.push({
+            flightNo: entry.flightNo,
+            allocatedKg: entry.allocatedKg,
+            remainingKg
+          });
+        }
+      });
 
-      const alreadyAcceptedByWorker = (state.workerRecords || [])
-        .filter(wr => wr.workerId === userId && String(wr.flightNo || '').trim().toLowerCase() === primaryFlightNo.toLowerCase())
-        .reduce((s, wr) => s + (Number(wr.acceptedKg) || 0), 0);
-
-      const remainingKg = Math.max(0, totalAllocatedKg - alreadyAcceptedByWorker);
-      return {
-        flightNo: primaryFlightNo,
-        allocatedKg: totalAllocatedKg,
-        remainingKg
-      };
+      return result;
     }
 
     function getAssignedKgForUserOnFlight(userId, flightNo) {
@@ -2272,11 +2275,9 @@
       const user = state.users.find(u => u.id === userId);
 
       if (!isManagerUser(user)) {
-        const alloc = getPrimaryAllocatedFlightForRegularWorker(userId);
-        if (alloc && alloc.flightNo.toLowerCase() === clean) {
-          return alloc.remainingKg;
-        }
-        return 0;
+        const list = getAllocatedFlightsForRegularWorker(userId);
+        const found = list.find(item => item.flightNo.toLowerCase() === clean);
+        return found ? found.remainingKg : 0;
       }
 
       const flight = state.adminFlights.find(f => String(f.flightNo || '').trim().toLowerCase() === clean);
@@ -2460,11 +2461,11 @@
       const opts = ['<option value="">-- Reys raqamini tanlang --</option>'];
 
       if (currentUser && !isManagerUser(currentUser)) {
-        const alloc = getPrimaryAllocatedFlightForRegularWorker(currentUser.id);
-        if (alloc && alloc.flightNo) {
+        const allocList = getAllocatedFlightsForRegularWorker(currentUser.id);
+        allocList.forEach(alloc => {
           const sel = alloc.flightNo === selectedVal ? 'selected' : '';
           opts.push(`<option value="${alloc.flightNo.replace(/"/g, '&quot;')}" ${sel}>${alloc.flightNo} (${fmtNum(alloc.remainingKg)} kg)</option>`);
-        }
+        });
         return opts.join('');
       }
 
