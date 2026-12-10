@@ -989,9 +989,9 @@
     let editingWorkerRecordId = null;
     let editingAdminFlightId = null;
 
-    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v18';
-    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v18';
-    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v18';
+    const LOCAL_STORAGE_KEY = 'kargo_hisobot_local_state_v19';
+    const SESSION_STORAGE_KEY = 'kargo_hisobot_session_user_v19';
+    const PIN_STORAGE_KEY = 'kargo_hisobot_user_pins_v19';
 
     let state = {
       users: [...DEFAULT_USERS],
@@ -999,6 +999,7 @@
       adminFlights: [],
       adminExpenses: [],
       chinaLogisticsRows: [],
+      flightDetailsById: {},
       workerRecords: [],
       workerExpenses: [],
       workerHandovers: [],
@@ -1099,8 +1100,8 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
-          || localStorage.getItem('kargo_hisobot_local_state_v17')
-          || localStorage.getItem('kargo_hisobot_local_state_v16');
+          || localStorage.getItem('kargo_hisobot_local_state_v18')
+          || localStorage.getItem('kargo_hisobot_local_state_v17');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -1109,6 +1110,7 @@
             users: (Array.isArray(parsed.users) && parsed.users.length) ? parsed.users : [...DEFAULT_USERS],
             rates: { cny: 7.2, kgs: 87.5, baseCurrency: 'USD', ...(parsed.rates || {}) },
             chinaLogisticsRows: Array.isArray(parsed.chinaLogisticsRows) ? parsed.chinaLogisticsRows : [],
+            flightDetailsById: (parsed.flightDetailsById && typeof parsed.flightDetailsById === 'object') ? parsed.flightDetailsById : {},
             workerMenPul: Array.isArray(parsed.workerMenPul) ? parsed.workerMenPul : [],
             workerAkamPul: Array.isArray(parsed.workerAkamPul) ? parsed.workerAkamPul : [],
             qorasuvTransfers: Array.isArray(parsed.qorasuvTransfers) ? parsed.qorasuvTransfers : [],
@@ -1273,6 +1275,9 @@
         if (Array.isArray(r.chinaLogisticsRows)) {
           state.chinaLogisticsRows = r.chinaLogisticsRows;
         }
+        if (r.flightDetailsById && typeof r.flightDetailsById === 'object') {
+          state.flightDetailsById = { ...(state.flightDetailsById || {}), ...r.flightDetailsById };
+        }
         if (Array.isArray(r.workerMenPul)) {
           state.workerMenPul = r.workerMenPul;
         }
@@ -1330,27 +1335,41 @@
         }
       }
 
+      const detailsMap = state.flightDetailsById || {};
       const localFlightsById = Object.fromEntries((state.adminFlights || []).map(f => [f.id, f]));
       state.adminFlights = (shipmentsArr || []).map(r => {
+        const det = detailsMap[r.id] || {};
         const loc = localFlightsById[r.id] || {};
         const totalNum = Number(r.total) || 0;
-        const status = loc.status === 'received' || (r.flight_no && String(r.flight_no).includes('[QABUL]'))
+        const status = loc.status === 'received' || det.status === 'received' || (r.flight_no && String(r.flight_no).includes('[QABUL]'))
           ? 'received'
           : 'in_transit';
         const cleanFlightNo = String(r.flight_no || '').replace(/\s*\[QABUL\]/g, '');
+        const kgNum = Number(r.kg) || 0;
+        const packNum = Number(r.pack_expense) || 0;
+
+        const savedBuy = det.buyPrice != null ? Number(det.buyPrice) : (loc.buyPrice != null ? Number(loc.buyPrice) : 0);
+        const savedSell = det.sellPrice != null ? Number(det.sellPrice) : (loc.sellPrice != null ? Number(loc.sellPrice) : (Number(r.price) || 0));
+        const savedTotalUsd = det.totalUsd != null ? Number(det.totalUsd) : (loc.totalUsd != null ? Number(loc.totalUsd) : toUsd(totalNum, 'CNY'));
+        const savedPackUsd = det.packUsd != null ? Number(det.packUsd) : (loc.packUsd != null ? Number(loc.packUsd) : toUsd(packNum, 'CNY'));
+        const savedBuyUsd = det.buyUsd != null ? Number(det.buyUsd) : (loc.buyUsd != null ? Number(loc.buyUsd) : toUsd(kgNum * savedBuy, det.currency || loc.currency || 'USD'));
+        const savedChinaProfitUsd = det.chinaProfitUsd != null ? Number(det.chinaProfitUsd) : (savedTotalUsd - savedBuyUsd);
+
         return {
           id: r.id,
           flightNo: cleanFlightNo,
-          kg: Number(r.kg) || 0,
+          kg: kgNum,
           price: Number(r.price) || 0,
-          buyPrice: loc.buyPrice != null ? Number(loc.buyPrice) : 0,
-          sellPrice: loc.sellPrice != null ? Number(loc.sellPrice) : Number(r.price) || 0,
-          packExpense: Number(r.pack_expense) || 0,
+          buyPrice: savedBuy,
+          sellPrice: savedSell,
+          packExpense: packNum,
           total: totalNum,
-          totalUsd: loc.totalUsd != null ? loc.totalUsd : toUsd(totalNum, 'CNY'),
-          packUsd: loc.packUsd != null ? loc.packUsd : toUsd(Number(r.pack_expense) || 0, 'CNY'),
-          chinaProfitUsd: loc.chinaProfitUsd != null ? Number(loc.chinaProfitUsd) : 0,
-          items: Array.isArray(loc.items) && loc.items.length ? loc.items : [],
+          totalUsd: savedTotalUsd,
+          packUsd: savedPackUsd,
+          buyUsd: savedBuyUsd,
+          chinaProfitUsd: savedChinaProfitUsd,
+          currency: det.currency || loc.currency || 'USD',
+          items: Array.isArray(det.items) && det.items.length ? det.items : (Array.isArray(loc.items) ? loc.items : []),
           status,
           createdAt: Number(r.created_at) || 0
         };
@@ -1364,7 +1383,7 @@
           id: r.id,
           name: r.name,
           amount: amt,
-          amountUsd: loc.amountUsd != null ? loc.amountUsd : toUsd(amt, 'CNY'),
+          amountUsd: loc.amountUsd != null ? Number(loc.amountUsd) : toUsd(amt, 'CNY'),
           createdAt: Number(r.created_at) || 0
         };
       });
@@ -1458,9 +1477,26 @@
       const payload = { ...item, id, createdAt };
 
       if (colName === 'adminFlights') {
+        state.flightDetailsById = {
+          ...(state.flightDetailsById || {}),
+          [id]: {
+            buyPrice: Number(payload.buyPrice) || 0,
+            sellPrice: Number(payload.sellPrice) || 0,
+            packExpense: Number(payload.packExpense) || 0,
+            total: Number(payload.total) || 0,
+            totalUsd: Number(payload.totalUsd) || 0,
+            packUsd: Number(payload.packUsd) || 0,
+            buyUsd: Number(payload.buyUsd) || 0,
+            chinaProfitUsd: Number(payload.chinaProfitUsd) || 0,
+            currency: payload.currency || getBaseCurrency(),
+            status: payload.status || 'in_transit',
+            items: payload.items || []
+          }
+        };
         state.adminFlights.unshift(payload);
         persistLocalState();
         renderAll();
+        await saveSettings();
         await sbFetch('admin_shipments', {
           method: 'POST',
           body: JSON.stringify({
@@ -1534,8 +1570,12 @@
     async function deleteCollectionItem(colName, id) {
       if (colName === 'adminFlights') {
         state.adminFlights = state.adminFlights.filter(i => i.id !== id);
+        if (state.flightDetailsById && state.flightDetailsById[id]) {
+          delete state.flightDetailsById[id];
+        }
         persistLocalState();
         renderAll();
+        await saveSettings();
         await sbFetch(`admin_shipments?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
       } else if (colName === 'adminExpenses') {
         state.adminExpenses = state.adminExpenses.filter(i => i.id !== id);
@@ -1570,8 +1610,16 @@
       const f = state.adminFlights.find(x => x.id === flightId);
       if (!f) return;
       f.status = 'received';
+      state.flightDetailsById = {
+        ...(state.flightDetailsById || {}),
+        [flightId]: {
+          ...(state.flightDetailsById?.[flightId] || {}),
+          status: 'received'
+        }
+      };
       persistLocalState();
       renderAll();
+      await saveSettings();
       await sbFetch(`admin_shipments?id=eq.${encodeURIComponent(flightId)}`, {
         method: 'PATCH',
         body: JSON.stringify({ flight_no: `${f.flightNo} [QABUL]` })
@@ -1599,6 +1647,7 @@
             ...state.rates,
             periodCheckpoints: state.periodCheckpoints,
             chinaLogisticsRows: state.chinaLogisticsRows,
+            flightDetailsById: state.flightDetailsById,
             workerMenPul: state.workerMenPul,
             workerAkamPul: state.workerAkamPul,
             qorasuvTransfers: state.qorasuvTransfers,
@@ -1915,14 +1964,15 @@
       syncAdminFlightEditUi();
       switchTab('tab2');
 
+      const det = state.flightDetailsById?.[flightId] || {};
       document.getElementById('admin-flight-no').value = f.flightNo || '';
       document.getElementById('admin-flight-pack').value = '';
 
       const container = document.getElementById('admin-flight-items-container');
       const curr = getBaseCurrency();
-      const rowPack = f.packUsd != null ? fromUsd(f.packUsd, curr) : (f.packExpense || 0);
-      const rowBuy = f.buyPrice || 0;
-      const rowSell = f.sellPrice || f.price || 0;
+      const rowPack = det.packUsd != null ? fromUsd(det.packUsd, curr) : (f.packUsd != null ? fromUsd(f.packUsd, curr) : (f.packExpense || 0));
+      const rowBuy = det.buyPrice != null ? Number(det.buyPrice) : (f.buyPrice || 0);
+      const rowSell = det.sellPrice != null ? Number(det.sellPrice) : (f.sellPrice || f.price || 0);
 
       container.innerHTML = createAdminFlightRowHtml(0, f.flightNo || '');
       const rowEl = container.querySelector('.admin-flight-row');
@@ -2089,7 +2139,6 @@
       const curr = getBaseCurrency();
       const totalAllKg = rows.reduce((s, r) => s + (Number(r.kg) || 0), 0);
 
-      // Save each row as its own separate flight record so flights stay separated
       for (let i = 0; i < rows.length; i++) {
         const r = rows[i];
         const rFlightNo = r.flightNo || mainFlightNo;
@@ -2146,6 +2195,10 @@
     };
 
     function getFlightChinaProfitUsd(flight) {
+      const det = state.flightDetailsById?.[flight.id];
+      if (det && det.chinaProfitUsd != null) {
+        return Number(det.chinaProfitUsd);
+      }
       if (flight.chinaProfitUsd != null && Number(flight.chinaProfitUsd) !== 0) {
         return Number(flight.chinaProfitUsd);
       }
