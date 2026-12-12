@@ -1349,30 +1349,33 @@
 
         const savedBuy = det.buyPrice != null ? Number(det.buyPrice) : (loc.buyPrice != null ? Number(loc.buyPrice) : 0);
         const savedSell = det.sellPrice != null ? Number(det.sellPrice) : (loc.sellPrice != null ? Number(loc.sellPrice) : (Number(r.price) || 0));
-        const savedTotalUsd = det.totalUsd != null ? Number(det.totalUsd) : (loc.totalUsd != null ? Number(loc.totalUsd) : toUsd(totalNum, 'CNY'));
-        const savedPackUsd = det.packUsd != null ? Number(det.packUsd) : (loc.packUsd != null ? Number(loc.packUsd) : toUsd(packNum, 'CNY'));
-        const savedBuyUsd = det.buyUsd != null ? Number(det.buyUsd) : (loc.buyUsd != null ? Number(loc.buyUsd) : toUsd(kgNum * savedBuy, det.currency || loc.currency || 'USD'));
-        const savedChinaProfitUsd = det.chinaProfitUsd != null ? Number(det.chinaProfitUsd) : (savedTotalUsd - savedBuyUsd);
+        const savedPackUsd = det.packUsd != null ? Number(det.packUsd) : (loc.packUsd != null ? Number(loc.packUsd) : packNum);
+        const savedTotalUsd = det.totalUsd != null ? Number(det.totalUsd) : (loc.totalUsd != null ? Number(loc.totalUsd) : totalNum);
+        const savedBuyUsd = det.buyUsd != null ? Number(det.buyUsd) : (loc.buyUsd != null ? Number(loc.buyUsd) : (kgNum * savedBuy));
+        const savedChinaProfitUsd = det.chinaProfitUsd != null
+          ? Number(det.chinaProfitUsd)
+          : ((savedBuy > 0 ? kgNum * (savedSell - savedBuy) : 0) + savedPackUsd);
 
         return {
           id: r.id,
           flightNo: cleanFlightNo,
           kg: kgNum,
-          price: Number(r.price) || 0,
+          price: savedSell,
           buyPrice: savedBuy,
           sellPrice: savedSell,
-          packExpense: packNum,
-          total: totalNum,
+          packExpense: savedPackUsd,
+          total: savedTotalUsd,
           totalUsd: savedTotalUsd,
           packUsd: savedPackUsd,
           buyUsd: savedBuyUsd,
           chinaProfitUsd: savedChinaProfitUsd,
-          currency: det.currency || loc.currency || 'USD',
+          currency: 'USD',
           items: Array.isArray(det.items) && det.items.length ? det.items : (Array.isArray(loc.items) ? loc.items : []),
           status,
           createdAt: Number(r.created_at) || 0
         };
       });
+  
 
       const localExpById = Object.fromEntries((state.adminExpenses || []).map(e => [e.id, e]));
       state.adminExpenses = (adminExpArr || []).map(r => {
@@ -2074,27 +2077,27 @@
       }).filter(r => r.kg > 0 || r.buyPrice > 0 || r.sellPrice > 0 || r.packing > 0);
     }
 
-    window.updateAdminFlightPreview = function() {
+ window.updateAdminFlightPreview = function() {
       const rows = readAdminFlightRows();
       const extraPack = parseFloat(document.getElementById('admin-flight-pack').value) || 0;
       const rowsPackSum = rows.reduce((s, r) => s + (Number(r.packing) || 0), 0);
       const totalPack = rowsPackSum + extraPack;
 
       const sellSum = rows.reduce((s, r) => s + (r.kg * r.sellPrice), 0);
-      const buySum = rows.reduce((s, r) => s + (r.kg * r.buyPrice), 0);
       const total = sellSum + totalPack;
-      const chinaProfit = total - buySum;
+      const diffProfit = rows.reduce((s, r) => s + (r.buyPrice > 0 ? (r.kg * (r.sellPrice - r.buyPrice)) : 0), 0);
+      const chinaProfit = diffProfit + totalPack;
 
       const totEl = document.getElementById('admin-flight-total-preview');
       const profEl = document.getElementById('admin-flight-china-profit-preview');
-      if (totEl) totEl.textContent = `${fmtNum(total)} ${currencySymbol()}`;
+      if (totEl) totEl.textContent = `${fmtNum(total)} $`;
       if (profEl) {
-        profEl.textContent = `${fmtNum(chinaProfit)} ${currencySymbol()}`;
+        profEl.textContent = `${fmtNum(chinaProfit)} $`;
         profEl.className = `text-sm font-extrabold ${chinaProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       }
     };
 
-    window.handleAdminExpense = async function(e) {
+    AdminExpense = async function(e) {
       e.preventDefault();
       const name = document.getElementById('admin-exp-name').value.trim();
       const amount = parseFloat(document.getElementById('admin-exp-amount').value) || 0;
@@ -2115,7 +2118,7 @@
       showToast("Rasxod qo‘shildi");
     };
 
-    window.handleAdminSendFlight = async function(e) {
+   window.handleAdminSendFlight = async function(e) {
       e.preventDefault();
       const mainFlightNo = document.getElementById('admin-flight-no').value.trim();
       const rows = readAdminFlightRows();
@@ -2135,7 +2138,6 @@
         syncAdminFlightEditUi();
       }
 
-      const curr = getBaseCurrency();
       const totalAllKg = rows.reduce((s, r) => s + (Number(r.kg) || 0), 0);
 
       for (let i = 0; i < rows.length; i++) {
@@ -2150,11 +2152,7 @@
         const sellSum = r.kg * r.sellPrice;
         const buySum = r.kg * r.buyPrice;
         const total = sellSum + rowPack;
-
-        const totalUsd = toUsd(total, curr);
-        const packUsd = toUsd(rowPack, curr);
-        const buyUsd = toUsd(buySum, curr);
-        const chinaProfitUsd = totalUsd - buyUsd;
+        const chinaProfitUsd = (r.buyPrice > 0 ? (r.kg * (r.sellPrice - r.buyPrice)) : 0) + rowPack;
 
         await saveCollectionItem('adminFlights', {
           ...(i === 0 && preservedId ? { id: preservedId } : {}),
@@ -2163,16 +2161,16 @@
           kg: r.kg,
           buyPrice: r.buyPrice,
           sellPrice: r.sellPrice,
-          price: curr === 'CNY' ? r.sellPrice : fromUsd(toUsd(r.sellPrice, curr), 'CNY'),
-          packExpense: curr === 'CNY' ? rowPack : fromUsd(packUsd, 'CNY'),
-          total: curr === 'CNY' ? total : fromUsd(totalUsd, 'CNY'),
-          totalUsd,
-          packUsd,
-          buyUsd,
-          chinaProfitUsd,
+          price: r.sellPrice,
+          packExpense: rowPack,
+          total: total,
+          totalUsd: total,
+          packUsd: rowPack,
+          buyUsd: buySum,
+          chinaProfitUsd: chinaProfitUsd,
           items: [{ ...r, flightNo: rFlightNo, packing: rowPack }],
           status: 'in_transit',
-          currency: curr
+          currency: 'USD'
         });
       }
 
