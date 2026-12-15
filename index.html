@@ -1403,7 +1403,7 @@
             acceptedKg: Number(r.accepted_kg) || 0,
             distributedKg: Number(r.distributed_kg) || 0,
             bezKodKg: Number(r.bez_kod_kg) || 0,
-            bezKodDeducted: loc.bezKodDeducted != null ? Number(loc.bezKodDeducted) : 0,
+            bezKodDeducted: Math.max(0, (Number(r.distributed_kg) || 0) - (Number(r.accepted_kg) || 0)),
             flightOverageDeducted: loc.flightOverageDeducted != null ? Number(loc.flightOverageDeducted) : 0,
             totalSum: Number(r.total_sum) || 0,
             trashKg: Number(r.trash_kg) || 0,
