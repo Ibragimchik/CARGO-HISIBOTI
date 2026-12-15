@@ -2640,7 +2640,12 @@
       const partnerShareKgs = isPartner ? netWorkerProfitKgs * 0.5 : 0;
       const bossShareKgs = isPartner ? netWorkerProfitKgs * 0.5 : netWorkerProfitKgs;
 
-      const debt = totalIncome - totalExpenses - totalHanded - menPulSum - akamPulSum;
+      const qorasuvPaidSum = isPartner
+        ? (state.qorasuvTransfers || [])
+            .filter(q => !delQSet.has(q.id) && q.workerId === workerId && isWithinDateFilter(q.createdAt))
+            .reduce((s, q) => s + (Number(q.qorasuvPaid) || 0), 0)
+        : 0;
+      const debt = totalIncome + qorasuvPaidSum - totalExpenses - totalHanded - menPulSum - akamPulSum;
 
       return {
         isPartner,
@@ -2650,6 +2655,7 @@
         bezKodAddedKg, bezKodDeductedKg, liveBezKodStockKg,
         trashKg, totalIncome, totalExpenses, totalHanded,
         menPulSum, akamPulSum,
+        qorasuvPaidSum,
         netWorkerProfitKgs, partnerShareKgs, bossShareKgs,
         debt
       };
@@ -3036,6 +3042,7 @@
         bodyEl.innerHTML = `
           <div class="p-3 rounded-2xl bg-slate-900 text-white space-y-1.5">
             <div class="flex justify-between"><span>Jami tushum:</span><b class="text-emerald-400">+${fmtNum(st.totalIncome)} so‘m</b></div>
+            ${st.qorasuvPaidSum > 0 ? `<div class="flex justify-between"><span>Qorasuvdan olingan pul:</span><b class="text-emerald-400">+${fmtNum(st.qorasuvPaidSum)} so‘m</b></div>` : ''}
             <div class="flex justify-between"><span>Bishkek to‘lovlari:</span><b class="text-rose-400">-${fmtNum(bishkekTotal)} so‘m</b></div>
             <div class="flex justify-between"><span>Yuk rasxodlari:</span><b class="text-rose-400">-${fmtNum(cargoExpTotal)} so‘m</b></div>
             <div class="flex justify-between"><span>Otdelniy rasxod:</span><b class="text-rose-400">-${fmtNum(otherExpTotal)} so‘m</b></div>
@@ -3654,7 +3661,25 @@
 
         const setEl = document.getElementById('rw-settlement-status');
         const detEl = document.getElementById('rw-settlement-detail');
-        const hasAcceptedFromManager = st.recs.length > 0 && st.totalIncome > 0;
+        const qSum = getQorasuvSummaryForWorker(null);
+        if (qSum.totalDue === 0 && qSum.totalPaid === 0) {
+          if (setEl) { setEl.textContent = "0 so‘m"; setEl.className = "text-slate-500 font-bold"; }
+          if (detEl) detEl.textContent = "Menejer tovar kirgizganidan keyin hisoblanadi";
+        } else {
+          if (setEl) {
+            if (qSum.netDebt > 0) {
+              setEl.textContent = `Menejerga qarz: ${fmtNum(qSum.netDebt)} so‘m`;
+              setEl.className = "text-rose-700 font-extrabold";
+            } else if (qSum.netDebt < 0) {
+              setEl.textContent = `Haqqingiz: -${fmtNum(Math.abs(qSum.netDebt))} so‘m`;
+              setEl.className = "text-emerald-700 font-extrabold";
+            } else {
+              setEl.textContent = "0 so‘m";
+              setEl.className = "text-indigo-700 font-extrabold";
+            }
+          }
+          if (detEl) detEl.textContent = `To‘lashi kerak: ${fmtNum(qSum.totalDue)} so‘m • Topshirilgan: ${fmtNum(qSum.totalPaid)} so‘m`;
+        }
         if (!hasAcceptedFromManager) {
           if (setEl) {
             setEl.textContent = "0 so‘m";
