@@ -2627,7 +2627,11 @@
 
       const trashKg = recs.reduce((s, r) => s + (Number(r.trashKg) || 0), 0);
       const totalIncome = recs.reduce((s, r) => s + (Number(r.totalSum) || 0), 0);
-      const totalExpenses = exps.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const delQSet = new Set(state.deletedQorasuvIds || []);
+      const batchExpenses = (state.qorasuvTransfers || [])
+        .filter(q => !delQSet.has(q.id) && q.workerId === workerId && isWithinDateFilter(q.createdAt))
+        .reduce((s, q) => s + (Number(q.bishkekPaid) || 0) + (Number(q.cargoExpense) || 0), 0);
+      const totalExpenses = exps.reduce((s, r) => s + (Number(r.amount) || 0), 0) + batchExpenses;
       const totalHanded = hands.reduce((s, r) => s + (Number(r.amount) || 0), 0);
       const menPulSum = menList.reduce((s, r) => s + (Number(r.amount) || 0), 0);
       const akamPulSum = akamList.reduce((s, r) => s + (Number(r.amount) || 0), 0);
@@ -2713,7 +2717,9 @@
       if (sumEl) sumEl.textContent = `${fmtNum(calc.acceptedKg)} / ${fmtNum(calc.distributedKg)} kg`;
 
       const bkEl = document.getElementById('worker-rec-bezkod-preview');
-      if (bkEl) bkEl.textContent = `-${fmtNum(calc.deductedFromBezKod)} kg / Zaxira: ${fmtNum(calc.remainingStock)} kg`;
+      const bkNet = bezKodInput - calc.deductedFromBezKod;
+      const bkSign = bkNet > 0 ? '+' : '';
+      if (bkEl) bkEl.textContent = `${bkSign}${fmtNum(bkNet)} kg / Zaxira: ${fmtNum(calc.remainingStock)} kg`;
     };
 
     window.selectIncomingFlight = function(flightNo) {
@@ -2768,7 +2774,7 @@
         const qorasuvKg = parseFloat(document.getElementById('worker-qorasuv-kg')?.value) || 0;
         const qorasuvPaid = parseFloat(document.getElementById('worker-qorasuv-paid')?.value) || 0;
 
-        if (qorasuvKg > 0 || qorasuvPaid > 0) {
+          if (qorasuvKg > 0 || qorasuvPaid > 0 || bishkekPaid > 0 || cargoExp > 0) {
           const qCalc = calcQorasuvBatch(calc.acceptedKg, bishkekPaid, cargoExp, qorasuvKg, qorasuvPaid);
           state.qorasuvTransfers.unshift({
             id: generateId('qorasuv'),
@@ -3525,14 +3531,16 @@
         const qSummary = getQorasuvSummaryForWorker(currentUser.id);
         const qBadge = document.getElementById('qorasuv-debt-badge');
         if (qBadge) {
-          qBadge.textContent = qSummary.netDebt > 0
-            ? `Qorasuv qarzi: ${fmtNum(qSummary.netDebt)} so‘m`
-            : `Qorasuv qarzi: 0 so‘m`;
-          qBadge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${
-            qSummary.netDebt > 0
-              ? 'bg-rose-50 text-rose-700 border-rose-200'
-              : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-          }`;
+          if (qSummary.netDebt > 0) {
+            qBadge.textContent = `Qorasuv qarzi: ${fmtNum(qSummary.netDebt)} so‘m`;
+            qBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-rose-50 text-rose-700 border-rose-200';
+          } else if (qSummary.netDebt < 0) {
+            qBadge.textContent = `Qorasuv haqqi: -${fmtNum(Math.abs(qSummary.netDebt))} so‘m`;
+            qBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200';
+          } else {
+            qBadge.textContent = 'Qorasuv qarzi: 0 so‘m';
+            qBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-700 border-indigo-200';
+          }
         }
         document.getElementById('qorasuv-dash-kg').textContent = `${fmtNum(qSummary.totalKg)} kg`;
         document.getElementById('qorasuv-dash-due').textContent = `${fmtNum(qSummary.totalDue)} so‘m`;
