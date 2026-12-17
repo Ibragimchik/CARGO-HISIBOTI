@@ -3061,13 +3061,14 @@
             `).join('') : '<p class="text-slate-400 text-center py-3">Reys to‘lovlari kiritilmagan</p>'}
           </div>
         `;
-      } else if (sectionKind === 'distributed' || sectionKind === 'income') {
+     } else if (sectionKind === 'distributed' || sectionKind === 'income') {
         titleEl.textContent = "Tarqatilgan yuklar va Foyda";
         const list = st.recs.filter(r => (Number(r.distributedKg) || 0) > 0 || (Number(r.totalSum) || 0) > 0);
         bodyEl.innerHTML = list.length ? list.map(r => {
           const q = findLinkedQ(r);
+          const qorasuvSum = Number(q?.qorasuvDue) || 0;
           const cost = (Number(q?.bishkekPaid) || 0) + (Number(q?.cargoExpense) || 0);
-          const profit = (Number(r.totalSum) || 0) - cost;
+          const profit = (Number(r.totalSum) || 0) + qorasuvSum - cost;
           return `
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <div class="flex justify-between font-bold">
@@ -3076,6 +3077,7 @@
               </div>
               <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-3">
                 <span>Tushum: <b class="text-emerald-700">${fmtNum(r.totalSum)}</b></span>
+                <span>Qorasuv: <b class="text-indigo-700">+${fmtNum(qorasuvSum)}</b></span>
                 <span>Xarajat: <b class="text-rose-600">${fmtNum(cost)}</b></span>
                 <span>Foyda: <b class="${profit >= 0 ? 'text-blue-700' : 'text-rose-700'}">${fmtNum(profit)} so‘m</b></span>
               </div>
